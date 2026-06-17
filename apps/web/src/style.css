@@ -1,62 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* =============================================================================
-   Shadcn UI Theme Variables
-   =============================================================================
-   🎨 ANALOGY: These CSS variables are like the "color palette" for a painter.
-   Instead of hardcoding colors everywhere, we define them once here,
-   and all Shadcn components automatically use these colors!
-   
-   This makes it easy to change the entire look of your app by just
-   updating these values - like changing the mood lighting in a theater!
-   ============================================================================= */
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 43 29% 94%;
+    --foreground: 150 14% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 150 14% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 150 14% 11%;
+    --primary: 149 34% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 149 14% 92%;
+    --secondary-foreground: 149 34% 27%;
+    --muted: 43 20% 90%;
+    --muted-foreground: 150 11% 54%;
+    --accent: 38 87% 44%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 12 78% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 23% 87%;
+    --input: 37 23% 87%;
+    --ring: 149 34% 27%;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 150 33% 8%;
+    --foreground: 43 29% 94%;
+    --card: 150 28% 12%;
+    --card-foreground: 43 29% 94%;
+    --popover: 150 28% 12%;
+    --popover-foreground: 43 29% 94%;
+    --primary: 149 34% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 24% 18%;
+    --secondary-foreground: 43 29% 94%;
+    --muted: 150 24% 18%;
+    --muted-foreground: 150 11% 60%;
+    --accent: 38 87% 44%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 12 78% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 150 24% 20%;
+    --input: 150 24% 20%;
+    --ring: 149 34% 40%;
   }
 }
 
@@ -66,17 +57,16 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', sans-serif;
+  }
 }
-
-/* =============================================================================
-   Custom Styles
-   ============================================================================= */
 
 body {
   margin: 0;
@@ -85,26 +75,55 @@ body {
 }
 
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-.logo {
-  height: 5em;
-  padding: 1em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em hsl(var(--primary) / 0.5));
+/* Range input styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #E5E0D5;
+  outline: none;
 }
 
-a {
-  font-weight: 500;
-  color: hsl(var(--primary));
-  text-decoration: inherit;
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2D5C40;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
 }
-a:hover {
-  text-decoration: underline;
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2D5C40;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #DDD8CE;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8A9E92;
 }

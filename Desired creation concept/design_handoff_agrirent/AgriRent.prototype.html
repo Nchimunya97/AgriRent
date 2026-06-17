@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#F5F2EB;overflow-x:hidden}
+    input,select,textarea{font-family:inherit;font-size:14px}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:#DDD8CE;cursor:pointer;outline:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#2D5C40;cursor:pointer;box-shadow:0 2px 8px rgba(45,92,64,0.4);border:3px solid white}
+    input[type=checkbox]{accent-color:#2D5C40;width:16px;height:16px;cursor:pointer;flex-shrink:0}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-thumb{background:#2D5C40;border-radius:4px}
+    table{border-collapse:collapse;width:100%}
+    button{font-family:'DM Sans',sans-serif}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+  </style>
+</helmet>
+
+<div style="min-height:100vh;font-family:'DM Sans',sans-serif;color:#1A231E;background:#F5F2EB">
+
+  <!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  AgriRent — Full Web Prototype                          ║
+  ║  13 Screens:                                            ║
+  ║    RENTER  : Landing · Sign In · Search · Equipment     ║
+  ║              Detail+Calculator · My Bookings ·          ║
+  ║              Booking Detail + GPS Handover              ║
+  ║    OWNER   : Dashboard (4 tabs) · Add Equipment (4-step)║
+  ║    SHARED  : Messages · Notifications · Profile         ║
+  ║    PLATFORM: Admin Panel · Onboarding Wizard            ║
+  ║                                                         ║
+  ║  ⚠ PROTOTYPE NAVIGATOR (bottom bar) is a DEMO TOOL.    ║
+  ║    It is NOT part of the product UI.                    ║
+  ║    Each screen has its own real navigation built in.    ║
+  ╚══════════════════════════════════════════════════════════╝
+  -->
+  <!-- ═══ PROTOTYPE NAVIGATOR — NOT PRODUCT UI ═══ -->
+  <div style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:4px;background:rgba(7,26,15,0.95);backdrop-filter:blur(16px);border-radius:14px;padding:8px 10px;box-shadow:0 8px 40px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.09)">
+    <div style="display:flex;align-items:center;justify-content:center;padding:2px 0 5px">
+      <span style="font-size:9px;font-weight:700;color:#D4810A;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(212,129,10,0.4);border-radius:4px;padding:2px 8px">Prototype Navigator — not product UI</span>
+    </div>
+    <div style="display:flex;gap:2px;align-items:center">
+      <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.28);letter-spacing:1px;padding:0 6px;text-transform:uppercase;white-space:nowrap;flex-shrink:0">Renter</span>
+      <button onClick="{{ goLanding }}" style="{{ nb.landing }}">Home</button>
+      <button onClick="{{ goSignin }}" style="{{ nb.signin }}">Sign In</button>
+      <button onClick="{{ goSearch }}" style="{{ nb.search }}">Search</button>
+      <button onClick="{{ goDetail }}" style="{{ nb.detail }}">Book</button>
+      <button onClick="{{ goMyBookings }}" style="{{ nb.mybookings }}">My Trips</button>
+      <button onClick="{{ goBookingDetail }}" style="{{ nb.bookingdetail }}">Trip Detail</button>
+    </div>
+    <div style="height:1px;background:rgba(255,255,255,0.08)"></div>
+    <div style="display:flex;gap:2px;align-items:center">
+      <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.28);letter-spacing:1px;padding:0 6px;text-transform:uppercase;white-space:nowrap;flex-shrink:0">Owner+</span>
+      <button onClick="{{ goDashboard }}" style="{{ nb.dashboard }}">Dashboard</button>
+      <button onClick="{{ goAddEquipment }}" style="{{ nb.addequipment }}">Add Equip</button>
+      <button onClick="{{ goMessages }}" style="{{ nb.messages }}">Messages</button>
+      <button onClick="{{ goNotifications }}" style="{{ nb.notifications }}">Notifs</button>
+      <button onClick="{{ goProfile }}" style="{{ nb.profile }}">Profile</button>
+      <button onClick="{{ goAdmin }}" style="{{ nb.admin }}">Admin</button>
+      <button onClick="{{ goOnboard }}" style="{{ nb.onboard }}">Onboard</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       LANDING PAGE
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+
+    <section style="background:radial-gradient(ellipse at 78% 18%,rgba(212,129,10,0.14) 0%,transparent 50%),radial-gradient(ellipse at 18% 82%,rgba(45,92,64,0.18) 0%,transparent 45%),linear-gradient(155deg,#071A0F 0%,#122A1C 52%,#0A1E12 100%);min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+      <nav style="display:flex;align-items:center;justify-content:space-between;padding:0 56px;height:72px;flex-shrink:0;position:relative;z-index:10">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;background:#2D5C40;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white" opacity="0.9"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.75"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/><rect x="16" y="11" width="2" height="4" rx="1" fill="white" opacity="0.55"/></svg>
+          </div>
+          <span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:white;letter-spacing:-0.3px">AgriRent</span>
+        </div>
+        <div style="display:flex;gap:28px">
+          <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.58);cursor:pointer">For Renters</span>
+          <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.58);cursor:pointer">For Owners</span>
+          <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.58);cursor:pointer">How It Works</span>
+          <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.58);cursor:pointer">Pricing</span>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ goSearch }}" style="background:transparent;border:1.5px solid rgba(255,255,255,0.22);color:white;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer">Sign In</button>
+          <button onClick="{{ goOnboard }}" style="background:#D4810A;border:none;color:white;padding:9px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(212,129,10,0.38)">Get Started</button>
+        </div>
+      </nav>
+
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px 24px 130px;position:relative;z-index:10">
+        <div style="max-width:880px;animation:fadeUp 0.7s ease both">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(45,92,64,0.3);border:1px solid rgba(61,139,95,0.4);border-radius:32px;padding:6px 16px;margin-bottom:32px">
+            <span style="width:6px;height:6px;border-radius:50%;background:#7DC49A;flex-shrink:0;animation:pulse 2s infinite"></span>
+            <span style="font-size:13px;color:#7DC49A;font-weight:500;letter-spacing:0.2px">Now live across Punjab · Maharashtra · Uttar Pradesh</span>
+          </div>
+          <h1 style="font-family:'Sora',sans-serif;font-size:76px;font-weight:800;line-height:1.04;color:white;letter-spacing:-2.5px;margin-bottom:24px">Rent the Right Machine.<br><span style="color:#D4810A">Grow</span> Without Limits.</h1>
+          <p style="font-size:20px;line-height:1.65;color:rgba(255,255,255,0.56);max-width:560px;margin:0 auto 44px">Connect with trusted equipment owners. Transparent pricing, secure escrow payments, and real-time GPS tracking.</p>
+          <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:72px">
+            <button onClick="{{ goSearch }}" style="background:#D4810A;border:none;color:white;padding:15px 36px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(212,129,10,0.42)">Browse Equipment →</button>
+            <button onClick="{{ goOnboard }}" style="background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.18);color:white;padding:15px 36px;border-radius:10px;font-size:16px;font-weight:500;cursor:pointer;backdrop-filter:blur(8px)">List Your Equipment</button>
+          </div>
+          <div style="display:inline-flex;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;backdrop-filter:blur(12px)">
+            <div style="padding:18px 32px;border-right:1px solid rgba(255,255,255,0.1)">
+              <div style="font-family:'Sora';font-size:26px;font-weight:800;color:white">10k+</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-top:2px">Equipment Listed</div>
+            </div>
+            <div style="padding:18px 32px;border-right:1px solid rgba(255,255,255,0.1)">
+              <div style="font-family:'Sora';font-size:26px;font-weight:800;color:white">50k+</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-top:2px">Farmers Served</div>
+            </div>
+            <div style="padding:18px 32px">
+              <div style="font-family:'Sora';font-size:26px;font-weight:800;color:white">200+</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-top:2px">Districts Covered</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:130px;background:linear-gradient(to top,#F5F2EB,transparent);pointer-events:none"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section style="padding:80px 64px;background:#F5F2EB">
+      <div style="max-width:1100px;margin:0 auto">
+        <p style="font-size:12px;font-weight:700;color:#2D5C40;text-transform:uppercase;letter-spacing:2.5px;text-align:center;margin-bottom:12px">Simple Process</p>
+        <h2 style="font-family:'Sora';font-size:44px;font-weight:800;color:#0F2418;text-align:center;letter-spacing:-1.5px;margin-bottom:56px">How AgriRent Works</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">
+          <div style="background:white;border-radius:20px;padding:36px 32px;border:1px solid #E5E0D5">
+            <div style="width:48px;height:48px;background:#E8F3EC;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><span style="font-family:'Sora';font-weight:800;font-size:20px;color:#2D5C40">1</span></div>
+            <h3 style="font-family:'Sora';font-size:18px;font-weight:700;color:#0F2418;margin-bottom:10px">Browse &amp; Discover</h3>
+            <p style="font-size:14px;line-height:1.7;color:#5C6B62">Search tractors, harvesters, tillers and more by location, type, HP and dates. AI-powered recommendations based on your crop and season.</p>
+          </div>
+          <div style="background:white;border-radius:20px;padding:36px 32px;border:1px solid #E5E0D5;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#2D5C40,#D4810A)"></div>
+            <div style="width:48px;height:48px;background:#2D5C40;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><span style="font-family:'Sora';font-weight:800;font-size:20px;color:white">2</span></div>
+            <h3 style="font-family:'Sora';font-size:18px;font-weight:700;color:#0F2418;margin-bottom:10px">Book &amp; Pay Securely</h3>
+            <p style="font-size:14px;line-height:1.7;color:#5C6B62">Dynamic rate calculator with real-time pricing. Secure escrow holds payment until rental completes. Digital contract with e-signature.</p>
+          </div>
+          <div style="background:white;border-radius:20px;padding:36px 32px;border:1px solid #E5E0D5">
+            <div style="width:48px;height:48px;background:#E8F3EC;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><span style="font-family:'Sora';font-weight:800;font-size:20px;color:#2D5C40">3</span></div>
+            <h3 style="font-family:'Sora';font-size:18px;font-weight:700;color:#0F2418;margin-bottom:10px">Use &amp; Return</h3>
+            <p style="font-size:14px;line-height:1.7;color:#5C6B62">GPS tracking, digital handover checklist with geo-tagged photos. Escrow releases automatically on verified successful return.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section style="padding:0 64px 60px;background:#F5F2EB">
+      <div style="max-width:1100px;margin:0 auto">
+        <h2 style="font-family:'Sora';font-size:30px;font-weight:700;color:#0F2418;margin-bottom:22px;letter-spacing:-0.5px">Browse by Category</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:#2D5C40;border:none;border-radius:32px;font-size:14px;font-weight:600;color:white;cursor:pointer">All Equipment</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Tractors</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Combine Harvesters</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Power Tillers</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Rotavators</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Crop Sprayers</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Irrigation Pumps</button>
+          <button onClick="{{ goSearch }}" style="padding:10px 22px;background:white;border:1.5px solid #DDD8CE;border-radius:32px;font-size:14px;font-weight:500;color:#5C6B62;cursor:pointer">Threshers</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED EQUIPMENT -->
+    <section style="padding:0 64px 80px;background:#F5F2EB">
+      <div style="max-width:1100px;margin:0 auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <h2 style="font-family:'Sora';font-size:30px;font-weight:700;color:#0F2418;letter-spacing:-0.5px">Featured Near You</h2>
+          <button onClick="{{ goSearch }}" style="background:transparent;border:1.5px solid #2D5C40;color:#2D5C40;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">View All</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+          <sc-for list="{{ featuredCards }}" as="card" hint-placeholder-count="3">
+            <div onClick="{{ goDetail }}" style="background:white;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid #E5E0D5">
+              <div style="{{ card.gradWrap }}">
+                <div style="position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;gap:8px">
+                  <sc-if value="{{ card.hasBadge }}" hint-placeholder-val="{{ false }}">
+                    <div style="background:rgba(7,26,15,0.82);backdrop-filter:blur(6px);color:white;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">{{ card.badge }}</div>
+                  </sc-if>
+                  <div style="margin-left:auto;background:rgba(7,26,15,0.72);backdrop-filter:blur(6px);color:white;font-size:11px;padding:3px 10px;border-radius:20px">{{ card.distance }} km</div>
+                </div>
+              </div>
+              <div style="padding:18px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div>
+                    <h4 style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:2px">{{ card.name }}</h4>
+                    <span style="font-size:12px;color:#8A9E92">{{ card.type }} · {{ card.hp }}HP</span>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-family:'Sora';font-size:16px;font-weight:700;color:#2D5C40">₹{{ card.price }}</div>
+                    <div style="font-size:11px;color:#8A9E92">/day</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #F0EDE6">
+                  <span style="font-size:13px"><span style="color:#D4810A">★</span> <strong>{{ card.rating }}</strong> <span style="color:#8A9E92">({{ card.reviews }})</span></span>
+                  <span style="font-size:12px;color:#8A9E92">{{ card.location }}</span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY AGRIRENT -->
+    <section style="background:white;border-top:1px solid #E5E0D5;border-bottom:1px solid #E5E0D5;padding:72px 64px">
+      <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center">
+        <div>
+          <p style="font-size:12px;font-weight:700;color:#2D5C40;text-transform:uppercase;letter-spacing:2.5px;margin-bottom:12px">Why AgriRent</p>
+          <h2 style="font-family:'Sora';font-size:42px;font-weight:800;color:#0F2418;line-height:1.12;letter-spacing:-1.5px;margin-bottom:20px">Built for Indian Farmers, by Farmers.</h2>
+          <p style="font-size:16px;line-height:1.7;color:#5C6B62;margin-bottom:32px">Reduce capital burden, increase equipment utilization, and modernize agricultural logistics — even in areas with limited connectivity.</p>
+          <button onClick="{{ goOnboard }}" style="background:#2D5C40;border:none;color:white;padding:13px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Join as an Owner →</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div style="background:#F5F2EB;border-radius:16px;padding:22px">
+            <div style="width:38px;height:38px;background:#E8F3EC;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="11" rx="2" stroke="#2D5C40" stroke-width="1.5"/><path d="M7 8V6a5 5 0 0 1 10 0v2" stroke="#2D5C40" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div style="font-family:'Sora';font-size:14px;font-weight:700;margin-bottom:5px">Secure Escrow</div>
+            <div style="font-size:13px;color:#5C6B62;line-height:1.5">Payment held safely until rental completes successfully.</div>
+          </div>
+          <div style="background:#F5F2EB;border-radius:16px;padding:22px">
+            <div style="width:38px;height:38px;background:#FEF3CD;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" stroke="#D4810A" stroke-width="1.5"/><circle cx="12" cy="9" r="2.5" stroke="#D4810A" stroke-width="1.5"/></svg></div>
+            <div style="font-family:'Sora';font-size:14px;font-weight:700;margin-bottom:5px">GPS Tracking</div>
+            <div style="font-size:13px;color:#5C6B62;line-height:1.5">Real-time equipment location and digital handover.</div>
+          </div>
+          <div style="background:#F5F2EB;border-radius:16px;padding:22px">
+            <div style="width:38px;height:38px;background:#EEF0FF;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M2 12h3M19 12h3M12 2v3M12 19v3M4.9 4.9l2.1 2.1M16.9 16.9l2.2 2.2M4.9 19.1l2.1-2.1M16.9 7.1l2.2-2.2" stroke="#4A5FDB" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="#4A5FDB" stroke-width="1.5"/></svg></div>
+            <div style="font-family:'Sora';font-size:14px;font-weight:700;margin-bottom:5px">Offline-First</div>
+            <div style="font-size:13px;color:#5C6B62;line-height:1.5">Works without internet. Perfect for rural areas.</div>
+          </div>
+          <div style="background:#2D5C40;border-radius:16px;padding:22px">
+            <div style="width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17l4-8 4 5 3-3 4 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="font-family:'Sora';font-size:14px;font-weight:700;color:white;margin-bottom:5px">Dynamic Pricing</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.5">Smart rate calculator with seasonal surge.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding:80px 64px;background:#F5F2EB">
+      <div style="max-width:660px;margin:0 auto;text-align:center">
+        <h2 style="font-family:'Sora';font-size:48px;font-weight:800;color:#0F2418;letter-spacing:-2px;margin-bottom:14px">Ready to get started?</h2>
+        <p style="font-size:18px;color:#5C6B62;line-height:1.65;margin-bottom:40px">Join 50,000+ farmers across Punjab, Maharashtra, and UP who are renting smarter.</p>
+        <div style="display:flex;gap:14px;justify-content:center">
+          <button onClick="{{ goSearch }}" style="background:#2D5C40;border:none;color:white;padding:14px 36px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(45,92,64,0.28)">Find Equipment Now</button>
+          <button onClick="{{ goOnboard }}" style="background:white;border:1.5px solid #DDD8CE;color:#0F2418;padding:14px 36px;border-radius:10px;font-size:16px;font-weight:500;cursor:pointer">Create Free Account</button>
+        </div>
+      </div>
+    </section>
+
+    <footer style="background:#0F2418;padding:36px 64px">
+      <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:28px;height:28px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+          <span style="font-family:'Sora';font-size:15px;font-weight:700;color:white">AgriRent</span>
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.28)">© 2026 AgriRent Technologies Pvt. Ltd. All rights reserved.</p>
+        <div style="display:flex;gap:20px">
+          <span style="font-size:12px;color:rgba(255,255,255,0.38);cursor:pointer">Privacy</span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.38);cursor:pointer">Terms</span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.38);cursor:pointer">Contact</span>
+        </div>
+      </div>
+    </footer>
+
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       SEARCH / DISCOVERY
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0">
+        <div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+        <span style="font-family:'Sora';font-size:16px;font-weight:700;color:#0F2418">AgriRent</span>
+      </div>
+      <div style="flex:1;max-width:520px;position:relative">
+        <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%)" width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6.5" stroke="#8A9E92" stroke-width="1.5"/><path d="M14 14l3.5 3.5" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Search tractors, harvesters, tillers near you..." style="width:100%;padding:10px 14px 10px 38px;border:1.5px solid #E5E0D5;border-radius:10px;font-size:14px;color:#1A231E;outline:none;background:#F9F7F3" />
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid #E5E0D5;border-radius:10px;cursor:pointer;white-space:nowrap;flex-shrink:0">
+        <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 0 1 6 6c0 4-6 10-6 10S4 12 4 8a6 6 0 0 1 6-6z" stroke="#2D5C40" stroke-width="1.5"/><circle cx="10" cy="8" r="2" stroke="#2D5C40" stroke-width="1.5"/></svg>
+        <span style="font-size:13px;font-weight:500;color:#1A231E">Ludhiana, PB</span>
+        <span style="font-size:10px;color:#8A9E92">▼</span>
+      </div>
+      <div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora';font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">G</div>
+    </header>
+
+    <div style="max-width:1200px;margin:0 auto;padding:28px 32px">
+      <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center">
+        <sc-for list="{{ filterBtns }}" as="btn" hint-placeholder-count="5">
+          <button onClick="{{ btn.onClick }}" style="{{ btn.style }}">{{ btn.label }}</button>
+        </sc-for>
+        <div style="width:1px;height:28px;background:#DDD8CE;margin:0 4px;flex-shrink:0"></div>
+        <button style="padding:8px 16px;border-radius:32px;border:1.5px solid #DDD8CE;background:white;color:#5C6B62;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><line x1="3" y1="6" x2="17" y2="6" stroke="#5C6B62" stroke-width="1.5" stroke-linecap="round"/><line x1="6" y1="10" x2="14" y2="10" stroke="#5C6B62" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="14" x2="11" y2="14" stroke="#5C6B62" stroke-width="1.5" stroke-linecap="round"/></svg>
+          More Filters
+        </button>
+        <button style="padding:8px 16px;border-radius:32px;border:1.5px solid #DDD8CE;background:white;color:#5C6B62;font-size:13px;cursor:pointer;white-space:nowrap">Nearest ▼</button>
+      </div>
+      <p style="font-size:14px;color:#5C6B62;margin-bottom:20px"><strong style="color:#1A231E">{{ resultCount }}</strong> results near Ludhiana</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:80px">
+        <sc-for list="{{ equipmentCards }}" as="card" hint-placeholder-count="6">
+          <div onClick="{{ goDetail }}" style="background:white;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid #E5E0D5">
+            <div style="{{ card.gradWrap }}">
+              <div style="position:absolute;inset:0;display:flex;align-items:flex-end;padding:10px;gap:8px">
+                <sc-if value="{{ card.hasBadge }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:rgba(7,26,15,0.82);backdrop-filter:blur(6px);color:white;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px">{{ card.badge }}</div>
+                </sc-if>
+                <div style="margin-left:auto;background:rgba(7,26,15,0.72);backdrop-filter:blur(6px);color:white;font-size:11px;padding:3px 9px;border-radius:20px">{{ card.distance }} km</div>
+              </div>
+            </div>
+            <div style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+                <div>
+                  <h4 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418;margin-bottom:2px">{{ card.name }}</h4>
+                  <span style="font-size:12px;color:#8A9E92">{{ card.type }} · {{ card.hp }}HP</span>
+                </div>
+                <div style="text-align:right;flex-shrink:0">
+                  <div style="font-family:'Sora';font-size:15px;font-weight:700;color:#2D5C40">₹{{ card.price }}</div>
+                  <div style="font-size:11px;color:#8A9E92">/day</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #F0EDE6">
+                <span style="font-size:13px"><span style="color:#D4810A">★</span> <strong>{{ card.rating }}</strong> <span style="color:#8A9E92">({{ card.reviews }})</span></span>
+                <span style="font-size:12px;color:#8A9E92">{{ card.location }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       EQUIPMENT DETAIL + BOOKING CALCULATOR
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:16px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0">
+        <div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+        <span style="font-family:'Sora';font-size:16px;font-weight:700;color:#0F2418">AgriRent</span>
+      </div>
+      <div style="width:1px;height:18px;background:#DDD8CE;flex-shrink:0"></div>
+      <button onClick="{{ goSearch }}" style="background:none;border:none;cursor:pointer;font-size:14px;color:#5C6B62;padding:4px 0;white-space:nowrap">← Back to Search</button>
+      <div style="flex:1"></div>
+      <div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora';font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">G</div>
+    </header>
+
+    <div style="max-width:1200px;margin:0 auto;padding:32px;display:grid;grid-template-columns:1fr 378px;gap:32px;align-items:start;padding-bottom:80px">
+
+      <!-- LEFT -->
+      <div>
+        <div style="border-radius:18px;overflow:hidden;margin-bottom:24px;height:370px;background:linear-gradient(135deg,#122A1C 0%,#2D6B45 60%,#1E4A30 100%);position:relative;display:flex;align-items:center;justify-content:center">
+          <svg width="140" height="100" viewBox="0 0 140 100" fill="none" opacity="0.16"><path d="M10 60h90v28H10z" fill="white"/><path d="M52 42h50v24H52z" fill="white"/><circle cx="28" cy="92" r="16" fill="none" stroke="white" stroke-width="7"/><circle cx="88" cy="92" r="13" fill="none" stroke="white" stroke-width="7"/><rect x="94" y="58" width="9" height="16" rx="3" fill="white"/><path d="M94 46l30-14v28z" fill="white" opacity="0.5"/></svg>
+          <div style="position:absolute;bottom:16px;right:16px;display:flex;gap:8px">
+            <div style="width:60px;height:44px;background:rgba(255,255,255,0.14);border-radius:8px;border:2px solid rgba(255,255,255,0.4);cursor:pointer"></div>
+            <div style="width:60px;height:44px;background:rgba(255,255,255,0.07);border-radius:8px;border:2px solid rgba(255,255,255,0.18);cursor:pointer"></div>
+            <div style="width:60px;height:44px;background:rgba(255,255,255,0.07);border-radius:8px;border:2px solid rgba(255,255,255,0.18);cursor:pointer"></div>
+          </div>
+          <div style="position:absolute;top:14px;left:14px;background:rgba(7,26,15,0.8);backdrop-filter:blur(8px);color:white;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px">⭐ Top Rated</div>
+          <div style="position:absolute;top:14px;right:14px;background:rgba(7,26,15,0.8);backdrop-filter:blur(8px);color:white;font-size:12px;padding:5px 12px;border-radius:20px">4 Photos</div>
+        </div>
+
+        <div style="margin-bottom:22px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <h1 style="font-family:'Sora';font-size:26px;font-weight:800;color:#0F2418;letter-spacing:-0.5px;margin-bottom:8px">Mahindra 575 DI Tractor</h1>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="font-size:14px;color:#5C6B62">Tractor · 45HP · 2021</span>
+                <span style="background:#E8F3EC;color:#2D5C40;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px">Excellent Condition</span>
+                <span style="background:#E8F3EC;color:#2D5C40;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px">✓ KYC Verified</span>
+              </div>
+            </div>
+            <button style="display:flex;align-items:center;gap:7px;padding:8px 14px;background:#F5F2EB;border:1px solid #E5E0D5;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;color:#1A231E;flex-shrink:0">
+              <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><path d="M10 2l2.5 5.5 6 .5-4.5 4 1.5 6L10 15l-5.5 3 1.5-6L1.5 8l6-.5z" stroke="#5C6B62" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Save
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="color:#D4810A;font-size:15px">★★★★★</span>
+            <strong>4.8</strong>
+            <span style="color:#8A9E92;font-size:14px">(124 reviews)</span>
+            <span style="color:#DDD8CE">·</span>
+            <span style="font-size:14px;color:#5C6B62">Ludhiana, Punjab · 12 km away</span>
+          </div>
+        </div>
+
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:22px;margin-bottom:20px">
+          <h3 style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:16px">Specifications</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#8A9E92;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Engine</div><div style="font-weight:700;color:#0F2418">45 HP</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#8A9E92;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Year</div><div style="font-weight:700;color:#0F2418">2021</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#8A9E92;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Usage Hrs</div><div style="font-weight:700;color:#0F2418">2,340 hrs</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#8A9E92;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Fuel</div><div style="font-weight:700;color:#0F2418">Diesel</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#8A9E92;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Drive</div><div style="font-weight:700;color:#0F2418">2WD</div></div>
+            <div style="background:#E8F3EC;border-radius:10px;padding:12px 14px"><div style="font-size:10px;color:#5C8A6A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Condition</div><div style="font-weight:700;color:#2D5C40">Excellent</div></div>
+          </div>
+        </div>
+
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:50px;height:50px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:18px;font-weight:700;color:white;flex-shrink:0">G</div>
+            <div>
+              <div style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418">Gurpreet Singh</div>
+              <div style="font-size:12px;color:#8A9E92;margin-top:2px">Equipment Owner · Member since Jan 2024</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+                <span style="font-size:12px">⭐ <strong>4.9</strong> rating</span>
+                <span style="font-size:12px;color:#5C6B62">Responds in ~2 hrs</span>
+                <span style="background:#E8F3EC;color:#2D5C40;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px">✓ Verified</span>
+              </div>
+            </div>
+          </div>
+          <button style="background:#F5F2EB;border:1.5px solid #E5E0D5;color:#0F2418;padding:9px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex-shrink:0">Message</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Calculator -->
+      <div style="background:white;border-radius:20px;border:1px solid #E5E0D5;padding:26px;position:sticky;top:82px;box-shadow:0 8px 32px rgba(15,36,24,0.08)">
+
+        <sc-if value="{{ isBookingSuccess }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;padding:16px 0">
+            <div style="width:60px;height:60px;background:#E8F3EC;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M5 13l6 6L21 7" stroke="#2D5C40" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3 style="font-family:'Sora';font-size:20px;font-weight:700;color:#0F2418;margin-bottom:8px">Booking Confirmed!</h3>
+            <p style="font-size:14px;color:#5C6B62;margin-bottom:20px">Booking ID: <strong>BK-2403</strong>. Gurpreet will confirm within 2 hours.</p>
+            <div style="background:#F5F2EB;border-radius:12px;padding:14px;margin-bottom:20px">
+              <div style="font-size:12px;color:#8A9E92;margin-bottom:4px">Total paid (escrow)</div>
+              <div style="font-family:'Sora';font-size:26px;font-weight:800;color:#2D5C40">₹{{ grandTotalFmt }}</div>
+            </div>
+            <button onClick="{{ resetBooking }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">View My Bookings</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isBookingConfirm }}" hint-placeholder-val="{{ false }}">
+          <h3 style="font-family:'Sora';font-size:17px;font-weight:700;color:#0F2418;margin-bottom:18px">Confirm Booking</h3>
+          <div style="background:#F5F2EB;border-radius:12px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Equipment</span><strong>Mahindra 575 DI</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Duration</span><strong>{{ duration }} {{ durationUnit }}(s)</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Transport</span><strong>{{ distanceKm }} km</strong></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1.5px solid #F0EDE6;border-bottom:1.5px solid #F0EDE6;margin-bottom:14px">
+            <span style="font-family:'Sora';font-size:15px;font-weight:700">Total (Escrow)</span>
+            <span style="font-family:'Sora';font-size:24px;font-weight:800;color:#2D5C40">₹{{ grandTotalFmt }}</span>
+          </div>
+          <div style="background:#FEF3CD;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;margin-top:1px"><rect x="3" y="8" width="14" height="9" rx="2" stroke="#92600A" stroke-width="1.5"/><path d="M7 8V6a3 3 0 0 1 6 0v2" stroke="#92600A" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <p style="font-size:12px;color:#92600A;line-height:1.5">Payment held in secure escrow. Released to owner only after successful return.</p>
+          </div>
+          <button onClick="{{ confirmBooking }}" style="width:100%;background:#D4810A;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 16px rgba(212,129,10,0.3)">Confirm &amp; Pay ₹{{ grandTotalFmt }}</button>
+          <button onClick="{{ cancelConfirm }}" style="width:100%;background:transparent;border:none;color:#5C6B62;padding:8px;font-size:14px;cursor:pointer">← Edit Booking</button>
+        </sc-if>
+
+        <sc-if value="{{ isBookingCalc }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px">
+            <div>
+              <span style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">₹1,200</span>
+              <span style="font-size:14px;color:#8A9E92"> / day</span>
+            </div>
+            <div style="background:#FEF3CD;border-radius:20px;padding:4px 10px;white-space:nowrap"><span style="font-size:11px;color:#92600A;font-weight:600">↑ 15% Harvest Surge</span></div>
+          </div>
+
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:11px;font-weight:700;color:#8A9E92;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">Duration</label>
+            <div style="display:flex;background:#F5F2EB;border-radius:9px;padding:4px;gap:3px;margin-bottom:12px">
+              <button onClick="{{ setHours }}" style="{{ durationUnitStyle.hour }}">Hours</button>
+              <button onClick="{{ setDays }}" style="{{ durationUnitStyle.day }}">Days</button>
+              <button onClick="{{ setWeeks }}" style="{{ durationUnitStyle.week }}">Weeks</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <input type="range" min="1" max="{{ durationMax }}" value="{{ duration }}" onChange="{{ setDuration }}" style="flex:1" />
+              <div style="min-width:58px;background:#E8F3EC;border-radius:8px;padding:7px 8px;text-align:center;flex-shrink:0">
+                <span style="font-family:'Sora';font-size:17px;font-weight:700;color:#2D5C40">{{ duration }}</span>
+                <span style="font-size:10px;color:#3D8B5F"> {{ durationUnit }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+              <label style="font-size:11px;font-weight:700;color:#8A9E92;text-transform:uppercase;letter-spacing:0.8px">Transport Distance</label>
+              <span style="font-size:13px;font-weight:600;color:#1A231E">{{ distanceKm }} km</span>
+            </div>
+            <input type="range" min="0" max="200" value="{{ distanceKm }}" onChange="{{ setDistance }}" style="width:100%;margin-bottom:4px" />
+            <div style="display:flex;justify-content:space-between">
+              <span style="font-size:11px;color:#8A9E92">Self pickup</span>
+              <span style="font-size:11px;color:#8A9E92">200 km</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px">
+            <label style="display:block;font-size:11px;font-weight:700;color:#8A9E92;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">Add-ons</label>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 12px;border-radius:10px;background:#F5F2EB;border:1.5px solid #E5E0D5">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="checkbox" checked="{{ includeDamageWaiver }}" onChange="{{ toggleDamageWaiver }}" />
+                  <div>
+                    <div style="font-size:13px;font-weight:600;color:#0F2418">Damage Waiver</div>
+                    <div style="font-size:11px;color:#8A9E92">Accidental damage protection</div>
+                  </div>
+                </div>
+                <span style="font-size:12px;font-weight:600;color:#5C6B62;flex-shrink:0">+₹200/d</span>
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 12px;border-radius:10px;background:#F5F2EB;border:1.5px solid #E5E0D5">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="checkbox" checked="{{ includeOperator }}" onChange="{{ toggleOperator }}" />
+                  <div>
+                    <div style="font-size:13px;font-weight:600;color:#0F2418">Trained Operator</div>
+                    <div style="font-size:11px;color:#8A9E92">Experienced operator included</div>
+                  </div>
+                </div>
+                <span style="font-size:12px;font-weight:600;color:#5C6B62;flex-shrink:0">+₹800/d</span>
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 12px;border-radius:10px;background:#F5F2EB;border:1.5px solid #E5E0D5">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="checkbox" checked="{{ includeFuel }}" onChange="{{ toggleFuel }}" />
+                  <div>
+                    <div style="font-size:13px;font-weight:600;color:#0F2418">Fuel Package</div>
+                    <div style="font-size:11px;color:#8A9E92">Fuel for full rental period</div>
+                  </div>
+                </div>
+                <span style="font-size:12px;font-weight:600;color:#5C6B62;flex-shrink:0">+₹400/d</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:#F5F2EB;border-radius:12px;padding:14px;margin-bottom:16px">
+            <div style="font-size:11px;font-weight:700;color:#8A9E92;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">Cost Breakdown</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Base rate ({{ duration }} {{ durationUnit }})</span><span style="font-weight:600;color:#1A231E">₹{{ baseTotalFmt }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Transport ({{ distanceKm }} km)</span><span style="font-weight:600;color:#1A231E">₹{{ transportFeeFmt }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Insurance (3%)</span><span style="font-weight:600;color:#1A231E">₹{{ insuranceFmt }}</span></div>
+              <sc-if value="{{ includeOperator }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Operator fee</span><span style="font-weight:600;color:#1A231E">₹{{ operatorFeeFmt }}</span></div>
+              </sc-if>
+              <sc-if value="{{ includeDamageWaiver }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Damage waiver</span><span style="font-weight:600;color:#1A231E">₹{{ damageWaiverFmt }}</span></div>
+              </sc-if>
+              <sc-if value="{{ includeFuel }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Fuel package</span><span style="font-weight:600;color:#1A231E">₹{{ fuelFmt }}</span></div>
+              </sc-if>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#D4810A;font-weight:500">Harvest surge (15%)</span><span style="font-weight:600;color:#D4810A">+₹{{ surgeFmt }}</span></div>
+              <sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#22A55D;font-weight:500">{{ discountLabel }}</span><span style="font-weight:600;color:#22A55D">-₹{{ discountFmt }}</span></div>
+              </sc-if>
+            </div>
+            <div style="border-top:1.5px solid #DDD8CE;margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:'Sora';font-size:15px;font-weight:700">Total</span>
+              <span style="font-family:'Sora';font-size:24px;font-weight:800;color:#2D5C40">₹{{ grandTotalFmt }}</span>
+            </div>
+          </div>
+
+          <button onClick="{{ bookEquipment }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 16px rgba(45,92,64,0.28)">Book Now — ₹{{ grandTotalFmt }}</button>
+          <p style="text-align:center;font-size:12px;color:#8A9E92">Secure escrow · Free cancellation before pickup</p>
+        </sc-if>
+
+      </div>
+    </div>
+
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       OWNER DASHBOARD
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;min-height:100vh">
+
+      <aside style="width:240px;background:#1A3328;min-height:100vh;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column">
+        <div style="padding:22px 20px;border-bottom:1px solid rgba(255,255,255,0.07)">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+            <span style="font-family:'Sora';font-size:16px;font-weight:700;color:white">AgriRent</span>
+          </div>
+        </div>
+        <div style="padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.07)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:38px;height:38px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:15px;font-weight:700;color:white;flex-shrink:0">G</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:white">Gurpreet Singh</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.38);margin-top:2px">Equipment Owner</div>
+            </div>
+          </div>
+        </div>
+        <nav style="padding:10px;flex:1">
+          <button onClick="{{ setTabOverview }}" style="{{ sidebarTab.overview }}">Overview</button>
+          <button onClick="{{ setTabListings }}" style="{{ sidebarTab.listings }}">My Listings</button>
+          <button onClick="{{ setTabBookings }}" style="{{ sidebarTab.bookings }}">Bookings <span style="background:rgba(212,129,10,0.28);color:#F0B742;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:4px">3</span></button>
+          <button onClick="{{ setTabEarnings }}" style="{{ sidebarTab.earnings }}">Earnings</button>
+          <div style="height:1px;background:rgba(255,255,255,0.07);margin:10px 0"></div>
+          <button onClick="{{ goSearch }}" style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.38);background:transparent;text-align:left">Browse as Renter</button>
+        </nav>
+        <div style="padding:14px 18px;border-top:1px solid rgba(255,255,255,0.07)">
+          <div style="display:flex;align-items:center;gap:7px">
+            <span style="width:7px;height:7px;border-radius:50%;background:#22A55D;flex-shrink:0;animation:pulse 2s infinite"></span>
+            <span style="font-size:12px;color:rgba(255,255,255,0.38)">3 listings active</span>
+          </div>
+        </div>
+      </aside>
+
+      <div style="flex:1;background:#F5F2EB;min-height:100vh;overflow-y:auto">
+        <div style="background:white;border-bottom:1px solid #E5E0D5;padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10">
+          <h2 style="font-family:'Sora';font-size:16px;font-weight:700;color:#0F2418">{{ dashboardTitle }}</h2>
+          <button style="background:#2D5C40;border:none;color:white;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">+ Add Equipment</button>
+        </div>
+        <div style="padding:24px 32px 80px">
+
+          <sc-if value="{{ isDashOverview }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px">
+              <div style="background:white;border-radius:14px;padding:18px 20px;border:1px solid #E5E0D5">
+                <div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Total Earnings</div>
+                <div style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418">₹1.24L</div>
+                <div style="font-size:12px;color:#22A55D;margin-top:4px">↑ 18% vs last month</div>
+              </div>
+              <div style="background:white;border-radius:14px;padding:18px 20px;border:1px solid #E5E0D5">
+                <div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Active Listings</div>
+                <div style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418">3</div>
+                <div style="font-size:12px;color:#8A9E92;margin-top:4px">All equipment active</div>
+              </div>
+              <div style="background:white;border-radius:14px;padding:18px 20px;border:1px solid #E5E0D5">
+                <div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Bookings (June)</div>
+                <div style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418">12</div>
+                <div style="font-size:12px;color:#D4810A;margin-top:4px">3 pending confirm</div>
+              </div>
+              <div style="background:#2D5C40;border-radius:14px;padding:18px 20px">
+                <div style="font-size:10px;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Avg Rating</div>
+                <div style="font-family:'Sora';font-size:24px;font-weight:800;color:white">4.8 ★</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px">124 total reviews</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:20px">
+              <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;padding:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                  <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">Earnings (6 mo)</h3>
+                  <span style="font-size:12px;color:#2D5C40;font-weight:600;cursor:pointer">Details</span>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:6px;height:90px">
+                  <sc-for list="{{ earningsData }}" as="bar" hint-placeholder-count="6">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                      <div style="{{ bar.barStyle }}"></div>
+                      <div style="font-size:10px;color:#8A9E92">{{ bar.month }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;padding:20px;overflow:hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                  <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">Recent Bookings</h3>
+                  <button onClick="{{ setTabBookings }}" style="background:transparent;border:1.5px solid #2D5C40;color:#2D5C40;padding:4px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer">View All</button>
+                </div>
+                <table>
+                  <thead><tr style="border-bottom:1px solid #F0EDE6">
+                    <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:0 0 8px;text-transform:uppercase;letter-spacing:0.5px">Equipment</th>
+                    <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:0 0 8px;text-transform:uppercase;letter-spacing:0.5px">Renter</th>
+                    <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:0 0 8px;text-transform:uppercase;letter-spacing:0.5px">Dates</th>
+                    <th style="text-align:right;font-size:10px;font-weight:700;color:#8A9E92;padding:0 0 8px;text-transform:uppercase;letter-spacing:0.5px">Amount</th>
+                    <th style="text-align:right;font-size:10px;font-weight:700;color:#8A9E92;padding:0 0 8px;text-transform:uppercase;letter-spacing:0.5px">Status</th>
+                  </tr></thead>
+                  <tbody>
+                    <sc-for list="{{ recentBookings }}" as="bk" hint-placeholder-count="5">
+                      <tr style="border-bottom:1px solid #F9F7F3">
+                        <td style="padding:10px 0;font-size:13px;font-weight:600;color:#0F2418">{{ bk.equipment }}</td>
+                        <td style="padding:10px 0;font-size:13px;color:#5C6B62">{{ bk.renter }}</td>
+                        <td style="padding:10px 0;font-size:12px;color:#8A9E92">{{ bk.from }}–{{ bk.to }}</td>
+                        <td style="padding:10px 0;font-size:13px;font-weight:700;text-align:right">₹{{ bk.amount }}</td>
+                        <td style="padding:10px 0;text-align:right"><span style="{{ bk.statusStyle }}">{{ bk.status }}</span></td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isDashListings }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+              <sc-for list="{{ ownerListings }}" as="listing" hint-placeholder-count="3">
+                <div style="background:white;border-radius:14px;overflow:hidden;border:1px solid #E5E0D5">
+                  <div style="{{ listing.gradStyle }}">
+                    <div style="position:absolute;top:10px;right:10px;background:rgba(34,165,93,0.9);color:white;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px">{{ listing.statusLabel }}</div>
+                  </div>
+                  <div style="padding:14px 16px">
+                    <h4 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418;margin-bottom:3px">{{ listing.name }}</h4>
+                    <div style="font-size:12px;color:#8A9E92;margin-bottom:10px">{{ listing.type }} · {{ listing.hp }}HP</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <div><span style="font-family:'Sora';font-size:15px;font-weight:700;color:#2D5C40">₹{{ listing.price }}</span><span style="font-size:11px;color:#8A9E92">/day</span></div>
+                      <button style="background:#F5F2EB;border:1px solid #E5E0D5;color:#0F2418;padding:4px 12px;border-radius:7px;font-size:12px;cursor:pointer">Edit</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isDashBookings }}" hint-placeholder-val="{{ false }}">
+            <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;overflow:hidden">
+              <div style="padding:18px 24px;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center">
+                <h3 style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418">All Bookings</h3>
+                <div style="display:flex;gap:6px">
+                  <button style="padding:5px 14px;border-radius:7px;border:none;background:#2D5C40;color:white;font-size:12px;font-weight:500;cursor:pointer">All</button>
+                  <button style="padding:5px 14px;border-radius:7px;border:1.5px solid #DDD8CE;background:white;color:#5C6B62;font-size:12px;cursor:pointer">Active</button>
+                  <button style="padding:5px 14px;border-radius:7px;border:1.5px solid #DDD8CE;background:white;color:#5C6B62;font-size:12px;cursor:pointer">Completed</button>
+                </div>
+              </div>
+              <table>
+                <thead style="background:#F9F7F3"><tr>
+                  <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">ID</th>
+                  <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Equipment</th>
+                  <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Renter</th>
+                  <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Dates</th>
+                  <th style="text-align:right;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Amount</th>
+                  <th style="text-align:right;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Status</th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ recentBookings }}" as="bk" hint-placeholder-count="5">
+                    <tr style="border-bottom:1px solid #F9F7F3">
+                      <td style="padding:13px 24px;font-size:12px;color:#8A9E92;font-family:monospace">{{ bk.id }}</td>
+                      <td style="padding:13px 24px;font-size:13px;font-weight:600;color:#0F2418">{{ bk.equipment }}</td>
+                      <td style="padding:13px 24px;font-size:13px;color:#5C6B62">{{ bk.renter }}</td>
+                      <td style="padding:13px 24px;font-size:12px;color:#8A9E92">{{ bk.from }}–{{ bk.to }}</td>
+                      <td style="padding:13px 24px;font-size:13px;font-weight:700;text-align:right">₹{{ bk.amount }}</td>
+                      <td style="padding:13px 24px;text-align:right"><span style="{{ bk.statusStyle }}">{{ bk.status }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isDashEarnings }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;padding:20px">
+                <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418;margin-bottom:16px">Monthly Revenue</h3>
+                <div style="display:flex;align-items:flex-end;gap:8px;height:106px;margin-bottom:10px">
+                  <sc-for list="{{ earningsData }}" as="bar" hint-placeholder-count="6">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                      <div style="font-size:10px;color:#8A9E92">{{ bar.kAmount }}k</div>
+                      <div style="{{ bar.barStyleLg }}"></div>
+                      <div style="font-size:10px;color:#8A9E92">{{ bar.month }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;padding:20px">
+                <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418;margin-bottom:16px">Payout Summary</h3>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;justify-content:space-between;padding:12px 14px;background:#F5F2EB;border-radius:10px"><span style="font-size:13px;color:#5C6B62">Total Earned (2026)</span><span style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">₹1,24,500</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:12px 14px;background:#F5F2EB;border-radius:10px"><span style="font-size:13px;color:#5C6B62">Platform Commission (14%)</span><span style="font-family:'Sora';font-size:14px;font-weight:700;color:#D4810A">-₹17,430</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:12px 14px;background:#E8F3EC;border-radius:10px"><span style="font-size:13px;font-weight:600;color:#2D5C40">Net Payout (2026)</span><span style="font-family:'Sora';font-size:14px;font-weight:700;color:#2D5C40">₹1,07,070</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:12px 14px;background:#F5F2EB;border-radius:10px"><span style="font-size:13px;color:#5C6B62">Next Payout (Jun 23)</span><span style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">₹18,500</span></div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       ADMIN PANEL
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;min-height:100vh">
+      <aside style="width:240px;background:#0F2418;min-height:100vh;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column">
+        <div style="padding:22px 20px;border-bottom:1px solid rgba(255,255,255,0.06)">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+            <div>
+              <div style="font-family:'Sora';font-size:15px;font-weight:700;color:white">AgriRent</div>
+              <div style="font-size:10px;font-weight:700;color:#D4810A;letter-spacing:1.5px;text-transform:uppercase">Admin</div>
+            </div>
+          </div>
+        </div>
+        <nav style="padding:10px;flex:1">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:1px;padding:8px 12px 6px">Main</div>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;color:white;background:rgba(255,255,255,0.1);text-align:left;margin-bottom:2px">Dashboard</button>
+          <button style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Users <span style="background:rgba(212,129,10,0.28);color:#F0B742;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px">23</span></button>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Equipment</button>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Bookings</button>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Payments</button>
+          <div style="height:1px;background:rgba(255,255,255,0.06);margin:10px 0"></div>
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:1px;padding:8px 12px 6px">System</div>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Settings</button>
+          <button style="display:flex;align-items:center;width:100%;padding:9px 12px;border-radius:8px;border:none;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.5);background:transparent;text-align:left;margin-bottom:2px">Audit Logs</button>
+        </nav>
+      </aside>
+      <div style="flex:1;background:#F5F2EB;padding:32px;overflow-y:auto;padding-bottom:80px">
+        <div style="margin-bottom:24px">
+          <h1 style="font-family:'Sora';font-size:22px;font-weight:800;color:#0F2418;letter-spacing:-0.5px">Platform Overview</h1>
+          <p style="font-size:13px;color:#8A9E92;margin-top:4px">June 16, 2026 — All metrics live</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px">
+          <div style="background:white;border-radius:14px;padding:18px 22px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Total Users</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">8,432</div><div style="font-size:12px;color:#22A55D;margin-top:4px">↑ 234 this week</div></div>
+          <div style="background:white;border-radius:14px;padding:18px 22px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Equipment Listed</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">10,241</div><div style="font-size:12px;color:#22A55D;margin-top:4px">↑ 89 this week</div></div>
+          <div style="background:#D4810A;border-radius:14px;padding:18px 22px"><div style="font-size:10px;color:rgba(255,255,255,0.65);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Pending Verification</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:white">23</div><div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px">Needs review today</div></div>
+          <div style="background:white;border-radius:14px;padding:18px 22px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Active Bookings</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">156</div><div style="font-size:12px;color:#8A9E92;margin-top:4px">Across all regions</div></div>
+          <div style="background:white;border-radius:14px;padding:18px 22px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Revenue (June)</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">₹8.2L</div><div style="font-size:12px;color:#22A55D;margin-top:4px">↑ 22% vs May</div></div>
+          <div style="background:white;border-radius:14px;padding:18px 22px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Open Disputes</div><div style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418">4</div><div style="font-size:12px;color:#D4810A;margin-top:4px">2 require action</div></div>
+        </div>
+        <div style="background:white;border-radius:14px;border:1px solid #E5E0D5;overflow:hidden">
+          <div style="padding:18px 24px;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418">Verification Queue</h3>
+              <p style="font-size:12px;color:#8A9E92;margin-top:2px">23 pending · Sorted by submission</p>
+            </div>
+            <button style="background:#D4810A;border:none;color:white;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Process All</button>
+          </div>
+          <table>
+            <thead style="background:#F9F7F3"><tr>
+              <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Applicant</th>
+              <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Type</th>
+              <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Location</th>
+              <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Documents</th>
+              <th style="text-align:left;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Submitted</th>
+              <th style="text-align:right;font-size:10px;font-weight:700;color:#8A9E92;padding:10px 24px;text-transform:uppercase;letter-spacing:0.5px">Action</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ pendingVerifications }}" as="pv" hint-placeholder-count="4">
+                <tr style="border-bottom:1px solid #F9F7F3">
+                  <td style="padding:13px 24px;font-size:13px;font-weight:600;color:#0F2418">{{ pv.name }}</td>
+                  <td style="padding:13px 24px"><span style="{{ pv.typeStyle }}">{{ pv.type }}</span></td>
+                  <td style="padding:13px 24px;font-size:13px;color:#5C6B62">{{ pv.location }}</td>
+                  <td style="padding:13px 24px;font-size:12px;color:#8A9E92">{{ pv.docs }}</td>
+                  <td style="padding:13px 24px;font-size:12px;color:#8A9E92">{{ pv.submitted }}</td>
+                  <td style="padding:13px 24px;text-align:right">
+                    <div style="display:flex;gap:6px;justify-content:flex-end">
+                      <button style="background:#E8F3EC;color:#2D5C40;border:none;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Approve</button>
+                      <button style="background:#FEEEEB;color:#C0391A;border:none;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       ONBOARDING WIZARD
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height:100vh;background:#F5F2EB;display:flex;flex-direction:column">
+      <nav style="background:white;border-bottom:1px solid #E5E0D5;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between">
+        <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+          <span style="font-family:'Sora';font-size:16px;font-weight:700;color:#0F2418">AgriRent</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div style="{{ onboardStep1Style }}"><span style="{{ onboardDot1 }}">1</span> Choose Role</div>
+          <div style="width:28px;height:2px;background:#DDD8CE;margin:0 4px;flex-shrink:0"></div>
+          <div style="{{ onboardStep2Style }}"><span style="{{ onboardDot2 }}">2</span> Your Details</div>
+          <div style="width:28px;height:2px;background:#DDD8CE;margin:0 4px;flex-shrink:0"></div>
+          <div style="{{ onboardStep3Style }}"><span style="{{ onboardDot3 }}">3</span> Verify</div>
+        </div>
+        <button onClick="{{ goLanding }}" style="background:none;border:none;cursor:pointer;font-size:14px;color:#8A9E92">Cancel</button>
+      </nav>
+
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px 100px">
+
+        <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+          <div style="max-width:560px;width:100%;animation:fadeUp 0.4s ease both">
+            <h1 style="font-family:'Sora';font-size:32px;font-weight:800;color:#0F2418;text-align:center;margin-bottom:8px;letter-spacing:-1px">How will you use AgriRent?</h1>
+            <p style="font-size:16px;color:#8A9E92;text-align:center;margin-bottom:36px">Choose your primary role — you can always change this later.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:32px">
+              <button onClick="{{ setRoleRenter }}" style="{{ roleCardRenter }}">
+                <div style="width:46px;height:46px;border-radius:11px;background:#E8F3EC;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3a7 7 0 0 1 7 7c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 7-7z" stroke="#2D5C40" stroke-width="1.5"/><circle cx="12" cy="10" r="2.5" stroke="#2D5C40" stroke-width="1.5"/></svg></div>
+                <div style="text-align:left;flex:1">
+                  <div style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:3px">I want to rent equipment</div>
+                  <div style="font-size:13px;color:#8A9E92">Find and book farm equipment for your fields</div>
+                </div>
+                <sc-if value="{{ isRoleRenter }}" hint-placeholder-val="{{ false }}">
+                  <div style="width:22px;height:22px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                </sc-if>
+              </button>
+              <button onClick="{{ setRoleOwner }}" style="{{ roleCardOwner }}">
+                <div style="width:46px;height:46px;border-radius:11px;background:#E8F3EC;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 15h14v4H3z" stroke="#2D5C40" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 11h8v4h-8z" stroke="#2D5C40" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="20" r="2" stroke="#2D5C40" stroke-width="1.5"/><circle cx="14.5" cy="20" r="1.5" stroke="#2D5C40" stroke-width="1.5"/></svg></div>
+                <div style="text-align:left;flex:1">
+                  <div style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:3px">I want to list my equipment</div>
+                  <div style="font-size:13px;color:#8A9E92">Earn income by renting out your farm machinery</div>
+                </div>
+                <sc-if value="{{ isRoleOwner }}" hint-placeholder-val="{{ false }}">
+                  <div style="width:22px;height:22px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                </sc-if>
+              </button>
+              <button onClick="{{ setRoleTransporter }}" style="{{ roleCardTransporter }}">
+                <div style="width:46px;height:46px;border-radius:11px;background:#E8F3EC;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="15" height="8" rx="1.5" stroke="#2D5C40" stroke-width="1.5"/><path d="M16 12h3.5L22 15.5V17h-6z" stroke="#2D5C40" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5" cy="19" r="2" stroke="#2D5C40" stroke-width="1.5"/><circle cx="18" cy="19" r="2" stroke="#2D5C40" stroke-width="1.5"/></svg></div>
+                <div style="text-align:left;flex:1">
+                  <div style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:3px">I'm a transporter</div>
+                  <div style="font-size:13px;color:#8A9E92">Offer equipment delivery and logistics services</div>
+                </div>
+                <sc-if value="{{ isRoleTransporter }}" hint-placeholder-val="{{ false }}">
+                  <div style="width:22px;height:22px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                </sc-if>
+              </button>
+            </div>
+            <button onClick="{{ nextStep }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(45,92,64,0.24)">Continue →</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:460px;width:100%;animation:fadeUp 0.4s ease both">
+            <h1 style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418;margin-bottom:6px;letter-spacing:-0.5px">Tell us about yourself</h1>
+            <p style="font-size:15px;color:#8A9E92;margin-bottom:28px">Basic information to get your account started.</p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Full Name</label>
+                <input type="text" placeholder="Gurpreet Singh" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" />
+              </div>
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Mobile Number</label>
+                <div style="display:flex;gap:8px">
+                  <div style="padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;font-size:14px;color:#1A231E;white-space:nowrap;flex-shrink:0">+91</div>
+                  <input type="tel" placeholder="98765 43210" style="flex:1;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">State</label>
+                  <select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer">
+                    <option>Punjab</option><option>Maharashtra</option><option>Uttar Pradesh</option><option>Haryana</option><option>Gujarat</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">District</label>
+                  <input type="text" placeholder="Ludhiana" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" />
+                </div>
+              </div>
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Farm Size (optional)</label>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                  <button style="padding:9px 6px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">1–5 ac</button>
+                  <button style="padding:9px 6px;border:1.5px solid #2D5C40;border-radius:8px;background:#E8F3EC;font-size:12px;color:#2D5C40;font-weight:600;cursor:pointer">5–15 ac</button>
+                  <button style="padding:9px 6px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">15–50 ac</button>
+                  <button style="padding:9px 6px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">50+ ac</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button onClick="{{ prevStep }}" style="background:white;border:1.5px solid #DDD8CE;color:#5C6B62;padding:13px 22px;border-radius:10px;font-size:15px;cursor:pointer;flex-shrink:0">← Back</button>
+              <button onClick="{{ nextStep }}" style="flex:1;background:#2D5C40;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Continue →</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:500px;width:100%;animation:fadeUp 0.4s ease both">
+            <h1 style="font-family:'Sora';font-size:28px;font-weight:800;color:#0F2418;margin-bottom:6px;letter-spacing:-0.5px">Verify your identity</h1>
+            <p style="font-size:15px;color:#8A9E92;margin-bottom:28px">Upload documents to get verified and build trust with other users.</p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:22px">
+              <div style="border:2px dashed #DDD8CE;border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:white">
+                <div style="width:42px;height:42px;background:#F5F2EB;border-radius:10px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#8A9E92" stroke-width="1.5"/><path d="M3 9h18" stroke="#8A9E92" stroke-width="1.5"/><rect x="6" y="12" width="5" height="4" rx="0.5" fill="#8A9E92" opacity="0.4"/><line x1="13" y1="13" x2="17" y2="13" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="15.5" x2="16" y2="15.5" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div style="font-weight:600;color:#0F2418;font-size:14px;margin-bottom:4px">Aadhaar Card</div>
+                <div style="font-size:12px;color:#8A9E92;margin-bottom:12px">Front &amp; back · JPG, PNG or PDF · Max 5MB</div>
+                <button style="background:#E8F3EC;border:none;color:#2D5C40;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Choose File</button>
+              </div>
+              <div style="border:2px dashed #DDD8CE;border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:white">
+                <div style="width:42px;height:42px;background:#F5F2EB;border-radius:10px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="#8A9E92" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div style="font-weight:600;color:#0F2418;font-size:14px;margin-bottom:4px">Farm / Land Record (Khasra)</div>
+                <div style="font-size:12px;color:#8A9E92;margin-bottom:12px">Proof of ownership or tenancy · PDF preferred</div>
+                <button style="background:#E8F3EC;border:none;color:#2D5C40;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Choose File</button>
+              </div>
+            </div>
+            <div style="background:#FEF3CD;border-radius:12px;padding:12px;margin-bottom:22px;display:flex;gap:9px;align-items:flex-start">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="10" cy="10" r="8" stroke="#92600A" stroke-width="1.5"/><line x1="10" y1="7" x2="10" y2="10" stroke="#92600A" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="13" r="0.75" fill="#92600A"/></svg>
+              <p style="font-size:12px;color:#92600A;line-height:1.5">Verification usually takes 2–4 hours. You can browse equipment while we review your documents.</p>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button onClick="{{ prevStep }}" style="background:white;border:1.5px solid #DDD8CE;color:#5C6B62;padding:13px 22px;border-radius:10px;font-size:15px;cursor:pointer;flex-shrink:0">← Back</button>
+              <button onClick="{{ goSearch }}" style="flex:1;background:#2D5C40;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Submit &amp; Continue →</button>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       SIGN IN
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height:100vh;display:flex">
+      <div style="width:420px;flex-shrink:0;background:linear-gradient(155deg,#071A0F 0%,#122A1C 60%,#0A1E12 100%);display:flex;flex-direction:column;justify-content:space-between;padding:48px 40px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(45,92,64,0.4),transparent 70%);pointer-events:none"></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;background:#2D5C40;border-radius:9px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white" opacity="0.9"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.75"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div>
+          <span style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:white">AgriRent</span>
+        </div>
+        <div>
+          <h2 style="font-family:'Sora',sans-serif;font-size:38px;font-weight:800;color:white;line-height:1.1;letter-spacing:-1.5px;margin-bottom:16px">The smarter way to rent farm equipment.</h2>
+          <p style="font-size:15px;color:rgba(255,255,255,0.5);line-height:1.65;margin-bottom:32px">Join 50,000+ farmers renting smarter — lower costs, GPS tracking, secure escrow.</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(45,92,64,0.35);border:1px solid rgba(61,139,95,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#7DC49A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span style="font-size:14px;color:rgba(255,255,255,0.65)">Secure escrow payments</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(45,92,64,0.35);border:1px solid rgba(61,139,95,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#7DC49A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span style="font-size:14px;color:rgba(255,255,255,0.65)">Real-time GPS tracking</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(45,92,64,0.35);border:1px solid rgba(61,139,95,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#7DC49A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span style="font-size:14px;color:rgba(255,255,255,0.65)">Works offline in rural areas</span></div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.22)">© 2026 AgriRent Technologies Pvt. Ltd.</p>
+      </div>
+      <div style="flex:1;background:#F5F2EB;display:flex;align-items:center;justify-content:center;padding:48px 40px">
+        <div style="width:100%;max-width:400px">
+          <h1 style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:#0F2418;letter-spacing:-0.5px;margin-bottom:6px">Welcome back</h1>
+          <p style="font-size:15px;color:#8A9E92;margin-bottom:28px">Sign in to your AgriRent account</p>
+          <div style="display:flex;background:white;border-radius:10px;padding:4px;gap:3px;border:1.5px solid #E5E0D5;margin-bottom:24px">
+            <button onClick="{{ setSigninOtp }}" style="{{ signinTabOtp }}">Mobile OTP</button>
+            <button onClick="{{ setSigninEmail }}" style="{{ signinTabEmail }}">Email &amp; Password</button>
+          </div>
+          <sc-if value="{{ isSigninOtp }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ isOtpSent }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <p style="font-size:14px;color:#5C6B62;margin-bottom:16px">OTP sent to <strong>+91 98765 43210</strong></p>
+                <div style="display:flex;gap:8px;justify-content:center;margin-bottom:20px">
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #2D5C40;border-radius:10px;outline:none;background:white" />
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #2D5C40;border-radius:10px;outline:none;background:white" />
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #2D5C40;border-radius:10px;outline:none;background:white" />
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #DDD8CE;border-radius:10px;outline:none;background:white" />
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #DDD8CE;border-radius:10px;outline:none;background:white" />
+                  <input type="text" maxlength="1" style="width:50px;height:54px;text-align:center;font-family:'Sora';font-size:22px;font-weight:700;border:1.5px solid #DDD8CE;border-radius:10px;outline:none;background:white" />
+                </div>
+                <button onClick="{{ goSearch }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px">Verify &amp; Sign In</button>
+                <button onClick="{{ resetOtp }}" style="width:100%;background:transparent;border:none;color:#8A9E92;font-size:14px;cursor:pointer">← Re-enter number</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isOtpNotSent }}" hint-placeholder-val="{{ true }}">
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Mobile Number</label>
+                <div style="display:flex;gap:8px;margin-bottom:16px">
+                  <div style="padding:12px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;font-size:14px;color:#1A231E;white-space:nowrap;flex-shrink:0;font-weight:500">+91</div>
+                  <input type="tel" placeholder="98765 43210" style="flex:1;padding:12px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" />
+                </div>
+                <button onClick="{{ sendOtp }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(45,92,64,0.24)">Send OTP →</button>
+              </div>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{ isSigninEmail }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Email Address</label>
+              <input type="email" placeholder="you@example.com" style="width:100%;padding:12px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white;margin-bottom:14px" />
+              <label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Password</label>
+              <input type="password" placeholder="••••••••" style="width:100%;padding:12px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white;margin-bottom:6px" />
+              <div style="text-align:right;margin-bottom:18px"><span style="font-size:13px;color:#2D5C40;cursor:pointer;font-weight:500">Forgot password?</span></div>
+              <button onClick="{{ goSearch }}" style="width:100%;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Sign In</button>
+            </div>
+          </sc-if>
+          <div style="display:flex;align-items:center;gap:12px;margin:20px 0"><div style="flex:1;height:1px;background:#DDD8CE"></div><span style="font-size:12px;color:#8A9E92;flex-shrink:0">or</span><div style="flex:1;height:1px;background:#DDD8CE"></div></div>
+          <button style="width:100%;background:white;border:1.5px solid #E5E0D5;color:#1A231E;padding:12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Continue with Google</button>
+          <p style="text-align:center;font-size:13px;color:#8A9E92;margin-top:20px">No account? <span onClick="{{ goOnboard }}" style="color:#2D5C40;font-weight:600;cursor:pointer">Sign up free →</span></p>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       MY BOOKINGS (RENTER)
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isMyBookings }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <h1 style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418;flex:1">My Bookings</h1>
+      <div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora';font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">A</div>
+    </header>
+    <div style="max-width:920px;margin:0 auto;padding:28px 32px 90px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
+        <div style="background:white;border-radius:12px;padding:16px 18px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Total</div><div style="font-family:'Sora';font-size:22px;font-weight:800;color:#0F2418">18</div></div>
+        <div style="background:white;border-radius:12px;padding:16px 18px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Active</div><div style="font-family:'Sora';font-size:22px;font-weight:800;color:#22A55D">2</div></div>
+        <div style="background:white;border-radius:12px;padding:16px 18px;border:1px solid #E5E0D5"><div style="font-size:10px;color:#8A9E92;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Upcoming</div><div style="font-family:'Sora';font-size:22px;font-weight:800;color:#D4810A">3</div></div>
+        <div style="background:#2D5C40;border-radius:12px;padding:16px 18px"><div style="font-size:10px;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Total Spent</div><div style="font-family:'Sora';font-size:22px;font-weight:800;color:white">₹72.4k</div></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:20px">
+        <button onClick="{{ setMBAll }}" style="{{ mbTab.all }}">All (18)</button>
+        <button onClick="{{ setMBActive }}" style="{{ mbTab.active }}">Active (2)</button>
+        <button onClick="{{ setMBUpcoming }}" style="{{ mbTab.upcoming }}">Upcoming (3)</button>
+        <button onClick="{{ setMBCompleted }}" style="{{ mbTab.completed }}">Completed (13)</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ myBookingsList }}" as="bk" hint-placeholder-count="4">
+          <div style="background:white;border-radius:14px;overflow:hidden;border:1px solid #E5E0D5;display:flex;align-items:stretch">
+            <div style="{{ bk.thumbStyle }}"></div>
+            <div style="flex:1;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+                <div>
+                  <h4 style="font-family:'Sora';font-size:15px;font-weight:700;color:#0F2418;margin-bottom:3px">{{ bk.equipment }}</h4>
+                  <span style="font-size:13px;color:#8A9E92">{{ bk.owner }} · {{ bk.location }}</span>
+                </div>
+                <div style="text-align:right;flex-shrink:0;margin-left:16px">
+                  <div style="font-family:'Sora';font-size:16px;font-weight:700;color:#0F2418">₹{{ bk.amount }}</div>
+                  <div style="font-size:11px;color:#8A9E92">Total paid</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                  <span style="font-size:13px;color:#5C6B62">{{ bk.from }} → {{ bk.to }}</span>
+                  <span style="font-size:13px;color:#5C6B62">{{ bk.days }}</span>
+                  <span style="{{ bk.statusStyle }}">{{ bk.status }}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button onClick="{{ goBookingDetail }}" style="background:#E8F3EC;border:none;color:#2D5C40;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">View Details</button>
+                  <button style="background:#F5F2EB;border:1px solid #E5E0D5;color:#5C6B62;padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer">Receipt</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       BOOKING DETAIL + GPS HANDOVER
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isBookingDetail }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:16px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <div style="width:1px;height:18px;background:#DDD8CE;flex-shrink:0"></div>
+      <button onClick="{{ goMyBookings }}" style="background:none;border:none;cursor:pointer;font-size:14px;color:#5C6B62;padding:4px 0;white-space:nowrap">← My Bookings</button>
+      <div style="flex:1"></div>
+      <span style="font-size:12px;color:#8A9E92;font-family:monospace">BK-2401</span>
+      <div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora';font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">A</div>
+    </header>
+    <div style="max-width:1100px;margin:0 auto;padding:28px 32px 90px;display:grid;grid-template-columns:1fr 330px;gap:24px;align-items:start">
+      <div>
+        <!-- Equipment strip -->
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;overflow:hidden;margin-bottom:18px;display:flex;align-items:stretch">
+          <div style="width:130px;background:linear-gradient(135deg,#122A1C,#2D6B45);flex-shrink:0;display:flex;align-items:center;justify-content:center"><svg width="54" height="38" viewBox="0 0 54 38" fill="none" opacity="0.45"><path d="M2 22h36v10H2z" fill="white"/><path d="M20 14h22v10H20z" fill="white"/><circle cx="10" cy="34" r="6" fill="none" stroke="white" stroke-width="3"/><circle cx="34" cy="34" r="5" fill="none" stroke="white" stroke-width="3"/></svg></div>
+          <div style="flex:1;padding:18px 22px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div><h3 style="font-family:'Sora';font-size:17px;font-weight:700;color:#0F2418;margin-bottom:4px">Mahindra 575 DI Tractor</h3><span style="font-size:13px;color:#8A9E92">Tractor · 45HP · 2021 · Owner: Gurpreet Singh</span></div>
+              <span style="background:#E8F3EC;color:#2D5C40;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;flex-shrink:0;margin-left:12px">Active</span>
+            </div>
+            <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap">
+              <span style="font-size:13px;color:#5C6B62">Jun 14 – Jun 17, 2026</span>
+              <span style="font-size:13px;color:#5C6B62">3 days</span>
+              <span style="font-size:13px;color:#5C6B62">Ludhiana, Punjab</span>
+            </div>
+          </div>
+        </div>
+        <!-- Timeline -->
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:22px;margin-bottom:18px">
+          <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418;margin-bottom:20px">Booking Status</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div style="font-size:11px;font-weight:600;color:#2D5C40;text-align:center">Confirmed</div><div style="font-size:10px;color:#8A9E92;text-align:center">Jun 13</div></div>
+            <div style="flex:1;height:2px;background:#2D5C40;margin:0 6px;transform:translateY(-12px)"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div style="font-size:11px;font-weight:600;color:#2D5C40;text-align:center">Picked Up</div><div style="font-size:10px;color:#8A9E92;text-align:center">Jun 14 · 9am</div></div>
+            <div style="flex:1;height:2px;background:#7DC49A;margin:0 6px;transform:translateY(-12px)"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:36px;height:36px;border-radius:50%;background:#D4810A;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:white"></div></div><div style="font-size:11px;font-weight:600;color:#D4810A;text-align:center">In Use</div><div style="font-size:10px;color:#8A9E92;text-align:center">Active now</div></div>
+            <div style="flex:1;height:2px;background:#DDD8CE;margin:0 6px;transform:translateY(-12px)"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:36px;height:36px;border-radius:50%;background:#F5F2EB;border:2px solid #DDD8CE;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v5l3 3" stroke="#BDB0A0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div style="font-size:11px;font-weight:600;color:#BDB0A0;text-align:center">Returned</div><div style="font-size:10px;color:#8A9E92;text-align:center">Jun 17 · est.</div></div>
+          </div>
+        </div>
+        <!-- GPS -->
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:22px;margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">Live GPS Location</h3>
+            <div style="display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#22A55D;flex-shrink:0;animation:pulse 2s infinite"></span><span style="font-size:12px;color:#22A55D;font-weight:600">Tracking Active</span></div>
+          </div>
+          <div style="height:190px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#E8F3EC,#C8E3CE);position:relative;margin-bottom:14px">
+            <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice"><defs><pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(45,92,64,0.1)" stroke-width="1"/></pattern></defs><rect width="400" height="190" fill="url(#grid2)"/><path d="M60 110 Q120 75 180 95 Q240 115 300 75 Q360 55 400 65" stroke="#2D5C40" stroke-width="2" fill="none" opacity="0.4"/><path d="M0 135 Q80 125 160 145 Q240 165 320 135" stroke="#2D5C40" stroke-width="2" fill="none" opacity="0.25"/><circle cx="210" cy="90" r="10" fill="#D4810A" opacity="0.9"/><circle cx="210" cy="90" r="22" fill="rgba(212,129,10,0.18)"/><circle cx="210" cy="90" r="4" fill="white"/></svg>
+            <div style="position:absolute;bottom:10px;left:10px;background:rgba(7,26,15,0.78);backdrop-filter:blur(8px);border-radius:8px;padding:8px 12px"><div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:2px">Current Location</div><div style="font-size:13px;font-weight:600;color:white">30.9010° N, 75.8573° E</div></div>
+            <div style="position:absolute;bottom:10px;right:10px;background:rgba(7,26,15,0.78);backdrop-filter:blur(8px);border-radius:8px;padding:8px 12px"><div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:2px">Last update</div><div style="font-size:13px;font-weight:600;color:white">2 min ago</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div style="background:#F5F2EB;border-radius:10px;padding:10px 14px"><div style="font-size:10px;color:#8A9E92;margin-bottom:3px">Speed</div><div style="font-weight:700;color:#0F2418">12 km/h</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:10px 14px"><div style="font-size:10px;color:#8A9E92;margin-bottom:3px">Area Covered</div><div style="font-weight:700;color:#0F2418">3.4 acres</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:10px 14px"><div style="font-size:10px;color:#8A9E92;margin-bottom:3px">Geo-fence</div><div style="font-weight:700;color:#22A55D">Inside ✓</div></div>
+          </div>
+        </div>
+        <!-- Handover checklist -->
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h3 style="font-family:'Sora';font-size:14px;font-weight:700;color:#0F2418">Digital Handover Checklist</h3>
+            <span style="font-size:13px;color:#D4810A;font-weight:600">Return due Jun 17</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ handoverItems }}" as="item" hint-placeholder-count="5">
+              <label style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:#F9F7F3;cursor:pointer;border:1px solid #F0EDE6">
+                <input type="checkbox" checked="{{ item.checked }}" onChange="{{ item.toggle }}" />
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:500;color:#1A231E">{{ item.label }}</div>
+                  <sc-if value="{{ item.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#8A9E92;margin-top:2px">{{ item.note }}</div></sc-if>
+                </div>
+              </label>
+            </sc-for>
+          </div>
+          <button style="width:100%;margin-top:14px;background:#F5F2EB;border:1.5px dashed #DDD8CE;color:#5C6B62;padding:11px;border-radius:10px;font-size:13px;cursor:pointer">+ Add Photo Evidence</button>
+        </div>
+      </div>
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="background:#2D5C40;border-radius:16px;padding:20px;color:white">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:rgba(255,255,255,0.55);margin-bottom:8px">Escrow Status</div>
+          <div style="font-family:'Sora';font-size:30px;font-weight:800;margin-bottom:8px">₹4,890</div>
+          <div style="width:100%;height:4px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden;margin-bottom:8px"><div style="height:100%;width:60%;background:#7DC49A;border-radius:4px"></div></div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.55)">Held in escrow · Released after verified return</div>
+        </div>
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:18px">
+          <h3 style="font-family:'Sora';font-size:13px;font-weight:700;color:#0F2418;margin-bottom:14px">Payment Receipt</h3>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Base (3 days)</span><span style="font-weight:600">₹3,600</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Transport (45 km)</span><span style="font-weight:600">₹540</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Insurance</span><span style="font-weight:600">₹108</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Damage waiver</span><span style="font-weight:600">₹600</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#D4810A">Harvest surge</span><span style="font-weight:600;color:#D4810A">₹658</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#22A55D">5% discount</span><span style="font-weight:600;color:#22A55D">-₹216</span></div>
+            <div style="border-top:1.5px solid #F0EDE6;padding-top:10px;margin-top:4px;display:flex;justify-content:space-between"><span style="font-family:'Sora';font-size:14px;font-weight:700">Total</span><span style="font-family:'Sora';font-size:16px;font-weight:800;color:#2D5C40">₹4,890</span></div>
+          </div>
+        </div>
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:16px;padding:18px">
+          <h3 style="font-family:'Sora';font-size:13px;font-weight:700;color:#0F2418;margin-bottom:14px">Equipment Owner</h3>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:44px;height:44px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:17px;font-weight:700;color:white;flex-shrink:0">G</div>
+            <div><div style="font-weight:600;color:#0F2418;font-size:14px">Gurpreet Singh</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">★ 4.9 · Verified Owner</div></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ goMessages }}" style="flex:1;background:#E8F3EC;border:none;color:#2D5C40;padding:9px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer">Message</button>
+            <button style="flex:1;background:#F5F2EB;border:1px solid #E5E0D5;color:#1A231E;padding:9px;border-radius:9px;font-size:13px;cursor:pointer">Call</button>
+          </div>
+        </div>
+        <button style="background:transparent;border:1.5px solid #FEEEEB;color:#C0391A;padding:10px;border-radius:10px;font-size:13px;cursor:pointer">Report Issue / Raise Dispute</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       ADD EQUIPMENT (OWNER WIZARD)
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isAddEquipment }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goDashboard }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <div style="width:1px;height:18px;background:#DDD8CE;flex-shrink:0"></div>
+      <span style="font-size:14px;color:#5C6B62">List New Equipment</span>
+      <div style="flex:1;display:flex;justify-content:center;align-items:center;gap:3px">
+        <sc-for list="{{ addStepItems }}" as="si" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:3px">
+            <div style="{{ si.dotStyle }}">{{ si.num }}</div>
+            <sc-if value="{{ si.notLast }}" hint-placeholder-val="{{ true }}"><div style="{{ si.lineStyle }}"></div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{ goDashboard }}" style="background:transparent;border:none;font-size:13px;color:#8A9E92;cursor:pointer;flex-shrink:0">Cancel</button>
+    </header>
+    <div style="max-width:660px;margin:0 auto;padding:36px 32px 100px">
+
+      <sc-if value="{{ isAddStep1 }}" hint-placeholder-val="{{ true }}">
+        <h2 style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418;margin-bottom:4px;letter-spacing:-0.5px">What type of equipment?</h2>
+        <p style="font-size:14px;color:#8A9E92;margin-bottom:24px">Select a category then fill in the basic details.</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px">
+          <div style="background:white;border:2px solid #2D5C40;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;box-shadow:0 0 0 3px rgba(45,92,64,0.08)"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" style="display:block;margin:0 auto 8px"><path d="M3 16h16v5H3z" stroke="#2D5C40" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 11h10v6H12z" stroke="#2D5C40" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="22.5" r="3" stroke="#2D5C40" stroke-width="1.5"/><circle cx="17" cy="22.5" r="2.5" stroke="#2D5C40" stroke-width="1.5"/></svg><div style="font-size:12px;font-weight:600;color:#2D5C40">Tractor</div></div>
+          <div style="background:white;border:2px solid #DDD8CE;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" style="display:block;margin:0 auto 8px"><rect x="3" y="8" width="22" height="12" rx="2" stroke="#8A9E92" stroke-width="1.5"/><path d="M7 8V6h14v2" stroke="#8A9E92" stroke-width="1.5"/></svg><div style="font-size:12px;font-weight:600;color:#5C6B62">Harvester</div></div>
+          <div style="background:white;border:2px solid #DDD8CE;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" style="display:block;margin:0 auto 8px"><circle cx="14" cy="14" r="8" stroke="#8A9E92" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/></svg><div style="font-size:12px;font-weight:600;color:#5C6B62">Rotavator</div></div>
+          <div style="background:white;border:2px solid #DDD8CE;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" style="display:block;margin:0 auto 8px"><path d="M6 22V10l8-6 8 6v12" stroke="#8A9E92" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="15" width="8" height="7" stroke="#8A9E92" stroke-width="1.5"/></svg><div style="font-size:12px;font-weight:600;color:#5C6B62">Other</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Brand</label><select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer"><option>Mahindra</option><option>John Deere</option><option>Sonalika</option><option>TAFE</option><option>New Holland</option></select></div>
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Model</label><input type="text" placeholder="e.g. 575 DI" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Year</label><select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer"><option>2024</option><option>2023</option><option>2022</option><option selected>2021</option><option>2020</option></select></div>
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Engine HP</label><input type="number" placeholder="45" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Drive</label><select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer"><option>2WD</option><option>4WD</option></select></div>
+          </div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Location (District, State)</label><input type="text" placeholder="e.g. Ludhiana, Punjab" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:8px">Condition</label><div style="display:flex;gap:8px"><button style="flex:1;padding:10px;border:1.5px solid #2D5C40;border-radius:9px;background:#E8F3EC;color:#2D5C40;font-size:13px;font-weight:600;cursor:pointer">Excellent</button><button style="flex:1;padding:10px;border:1.5px solid #DDD8CE;border-radius:9px;background:white;color:#5C6B62;font-size:13px;cursor:pointer">Good</button><button style="flex:1;padding:10px;border:1.5px solid #DDD8CE;border-radius:9px;background:white;color:#5C6B62;font-size:13px;cursor:pointer">Fair</button></div></div>
+        </div>
+        <button onClick="{{ nextAddStep }}" style="width:100%;margin-top:24px;background:#2D5C40;border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Continue →</button>
+      </sc-if>
+
+      <sc-if value="{{ isAddStep2 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418;margin-bottom:4px;letter-spacing:-0.5px">Specifications &amp; Features</h2>
+        <p style="font-size:14px;color:#8A9E92;margin-bottom:24px">More detail means more bookings.</p>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Hours Used (approx.)</label><input type="number" placeholder="2340" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:8px">Available Add-ons</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" />Trained operator available</label><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" checked />Self-delivery available</label><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" />Diesel included</label><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" checked />GPS device fitted</label><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" checked />Damage waiver offered</label><label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" />Night work capable</label></div></div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Description (optional)</label><textarea placeholder="Special features, attachments, maintenance history..." style="width:100%;padding:12px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white;height:90px;resize:vertical;line-height:1.5"></textarea></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:24px">
+          <button onClick="{{ prevAddStep }}" style="background:white;border:1.5px solid #DDD8CE;color:#5C6B62;padding:13px 22px;border-radius:10px;font-size:15px;cursor:pointer;flex-shrink:0">← Back</button>
+          <button onClick="{{ nextAddStep }}" style="flex:1;background:#2D5C40;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Continue →</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAddStep3 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418;margin-bottom:4px;letter-spacing:-0.5px">Set your pricing</h2>
+        <p style="font-size:14px;color:#8A9E92;margin-bottom:20px">AI rate suggestion based on your region &amp; equipment type.</p>
+        <div style="background:white;border:1px solid #E5E0D5;border-radius:14px;padding:18px;margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-family:'Sora';font-size:13px;font-weight:700;color:#0F2418">Suggested Range</h3><span style="font-size:12px;color:#8A9E92">38 similar tractors in Ludhiana</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px;text-align:center"><div style="font-size:11px;color:#8A9E92;margin-bottom:4px">Low</div><div style="font-family:'Sora';font-size:17px;font-weight:700;color:#5C6B62">₹950</div><div style="font-size:11px;color:#8A9E92">/day</div></div>
+            <div style="background:#E8F3EC;border-radius:10px;padding:12px;text-align:center;border:1.5px solid #2D5C40"><div style="font-size:11px;color:#2D5C40;font-weight:700;margin-bottom:4px">Suggested ✓</div><div style="font-family:'Sora';font-size:17px;font-weight:700;color:#2D5C40">₹1,200</div><div style="font-size:11px;color:#2D5C40">/day</div></div>
+            <div style="background:#F5F2EB;border-radius:10px;padding:12px;text-align:center"><div style="font-size:11px;color:#8A9E92;margin-bottom:4px">High</div><div style="font-family:'Sora';font-size:17px;font-weight:700;color:#5C6B62">₹1,600</div><div style="font-size:11px;color:#8A9E92">/day</div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Daily Rate (₹)</label><input type="number" placeholder="1200" style="width:100%;padding:11px 14px;border:1.5px solid #2D5C40;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white;font-weight:600" /></div>
+            <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Security Deposit (₹)</label><input type="number" placeholder="5000" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+          </div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:8px">Multi-day Discounts</label><div style="display:flex;gap:8px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;padding:9px 14px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" checked />3+ days: 5% off</label><label style="display:flex;align-items:center;gap:7px;padding:9px 14px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;cursor:pointer;font-size:13px"><input type="checkbox" checked />7+ days: 10% off</label></div></div>
+          <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Min. Rental Duration</label><select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer"><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>1 week</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:24px">
+          <button onClick="{{ prevAddStep }}" style="background:white;border:1.5px solid #DDD8CE;color:#5C6B62;padding:13px 22px;border-radius:10px;font-size:15px;cursor:pointer;flex-shrink:0">← Back</button>
+          <button onClick="{{ nextAddStep }}" style="flex:1;background:#2D5C40;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer">Continue →</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAddStep4 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font-family:'Sora';font-size:24px;font-weight:800;color:#0F2418;margin-bottom:4px;letter-spacing:-0.5px">Photos &amp; Documents</h2>
+        <p style="font-size:14px;color:#8A9E92;margin-bottom:20px">Equipment with 4+ photos gets 3× more bookings.</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+          <div style="aspect-ratio:1;border:2px dashed #2D5C40;border-radius:10px;background:#E8F3EC;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#2D5C40" stroke-width="2" stroke-linecap="round"/></svg><div style="font-size:11px;font-weight:600;color:#2D5C40">Main Photo</div></div>
+          <div style="aspect-ratio:1;border:2px dashed #DDD8CE;border-radius:10px;background:#F9F7F3;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#BDB0A0" stroke-width="2" stroke-linecap="round"/></svg><div style="font-size:11px;color:#BDB0A0">Side View</div></div>
+          <div style="aspect-ratio:1;border:2px dashed #DDD8CE;border-radius:10px;background:#F9F7F3;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#BDB0A0" stroke-width="2" stroke-linecap="round"/></svg><div style="font-size:11px;color:#BDB0A0">Rear</div></div>
+          <div style="aspect-ratio:1;border:2px dashed #DDD8CE;border-radius:10px;background:#F9F7F3;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#BDB0A0" stroke-width="2" stroke-linecap="round"/></svg><div style="font-size:11px;color:#BDB0A0">+ More</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">
+          <div style="background:white;border:1.5px solid #E5E0D5;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">Registration Certificate (RC)</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">Required · PDF or image</div></div><button style="background:#E8F3EC;border:none;color:#2D5C40;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Upload</button></div>
+          <div style="background:white;border:1.5px solid #E5E0D5;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">Insurance Document</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">Required · Valid policy</div></div><button style="background:#E8F3EC;border:none;color:#2D5C40;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Upload</button></div>
+          <div style="background:white;border:1.5px solid #E5E0D5;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">Service Records (optional)</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">Increases trust &amp; bookings</div></div><button style="background:#F5F2EB;border:1px solid #DDD8CE;color:#5C6B62;padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer">Upload</button></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ prevAddStep }}" style="background:white;border:1.5px solid #DDD8CE;color:#5C6B62;padding:13px 22px;border-radius:10px;font-size:15px;cursor:pointer;flex-shrink:0">← Back</button>
+          <button onClick="{{ goDashboard }}" style="flex:1;background:#D4810A;border:none;color:white;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(212,129,10,0.3)">Submit for Review →</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       MESSAGES
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isMessages }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <h1 style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418;flex:1">Messages</h1>
+      <div style="width:36px;height:36px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;color:white;font-family:'Sora';font-size:14px;font-weight:700;cursor:pointer">A</div>
+    </header>
+    <div style="display:flex;height:calc(100vh - 124px)">
+      <div style="width:320px;flex-shrink:0;background:white;border-right:1px solid #E5E0D5;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:1px solid #F0EDE6"><div style="position:relative"><svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%)" width="14" height="14" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="#8A9E92" stroke-width="1.5"/><path d="M13 13l3 3" stroke="#8A9E92" stroke-width="1.5" stroke-linecap="round"/></svg><input type="text" placeholder="Search messages..." style="width:100%;padding:9px 12px 9px 30px;border:1.5px solid #E5E0D5;border-radius:9px;font-size:13px;color:#0F2418;outline:none;background:#F9F7F3" /></div></div>
+        <div style="flex:1;overflow-y:auto">
+          <sc-for list="{{ conversations }}" as="conv" hint-placeholder-count="4">
+            <div onClick="{{ conv.select }}" style="{{ conv.itemStyle }}">
+              <div style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:15px;font-weight:700;color:white;flex-shrink:0;background:{{ conv.avatarBg }}">{{ conv.initials }}</div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-size:13px;font-weight:600;color:#0F2418;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">{{ conv.name }}</div><div style="font-size:11px;color:#8A9E92;flex-shrink:0;margin-left:8px">{{ conv.time }}</div></div>
+                <div style="font-size:12px;color:#8A9E92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ conv.equipment }}</div>
+                <div style="font-size:12px;color:#5C6B62;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ conv.preview }}</div>
+              </div>
+              <sc-if value="{{ conv.unread }}" hint-placeholder-val="{{ false }}"><div style="width:8px;height:8px;border-radius:50%;background:#2D5C40;flex-shrink:0;margin-left:6px;align-self:center"></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex:1;background:#F9F7F3;display:flex;flex-direction:column;overflow:hidden">
+        <div style="background:white;border-bottom:1px solid #E5E0D5;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+          <div style="width:38px;height:38px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:14px;font-weight:700;color:white;flex-shrink:0">G</div>
+          <div><div style="font-size:14px;font-weight:600;color:#0F2418">Gurpreet Singh</div><div style="font-size:12px;color:#22A55D">Online · Booking BK-2401</div></div>
+          <div style="margin-left:auto"><button onClick="{{ goBookingDetail }}" style="background:#F5F2EB;border:1px solid #E5E0D5;color:#1A231E;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer">View Booking</button></div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ chatMessages }}" as="msg" hint-placeholder-count="4">
+            <div style="{{ msg.wrapStyle }}">
+              <div style="{{ msg.bubbleStyle }}">
+                <div style="font-size:13px;line-height:1.55">{{ msg.text }}</div>
+                <div style="{{ msg.timeStyle }}">{{ msg.time }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:white;border-top:1px solid #E5E0D5;padding:14px 20px;display:flex;gap:10px;align-items:center;flex-shrink:0">
+          <input type="text" placeholder="Type a message..." style="flex:1;padding:10px 14px;border:1.5px solid #E5E0D5;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:#F9F7F3" />
+          <button style="background:#2D5C40;border:none;width:40px;height:40px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3 10L17 3l-3 7 3 7L3 10z" fill="white"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       NOTIFICATIONS
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isNotifications }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <h1 style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418;flex:1">Notifications</h1>
+      <button style="background:transparent;border:none;font-size:13px;color:#2D5C40;font-weight:600;cursor:pointer">Mark all read</button>
+    </header>
+    <div style="max-width:660px;margin:0 auto;padding:24px 32px 90px">
+      <sc-for list="{{ notifGroups }}" as="grp" hint-placeholder-count="2">
+        <div style="margin-bottom:22px">
+          <div style="font-size:11px;font-weight:700;color:#8A9E92;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">{{ grp.label }}</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ grp.items }}" as="notif" hint-placeholder-count="3">
+              <div style="{{ notif.wrapStyle }}">
+                <div style="{{ notif.iconStyle }}">{{ notif.icon }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:600;color:#0F2418;margin-bottom:2px">{{ notif.title }}</div>
+                  <div style="font-size:13px;color:#5C6B62;line-height:1.45">{{ notif.body }}</div>
+                  <div style="font-size:11px;color:#8A9E92;margin-top:4px">{{ notif.time }}</div>
+                </div>
+                <sc-if value="{{ notif.unread }}" hint-placeholder-val="{{ false }}"><div style="width:7px;height:7px;border-radius:50%;background:#2D5C40;flex-shrink:0;align-self:flex-start;margin-top:5px"></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════════════════════════════════
+       PROFILE / SETTINGS
+  ══════════════════════════════════════════ -->
+  <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+    <header style="background:white;border-bottom:1px solid #E5E0D5;position:sticky;top:0;z-index:50;padding:0 32px;height:64px;display:flex;align-items:center;gap:20px">
+      <div onClick="{{ goLanding }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0"><div style="width:30px;height:30px;background:#2D5C40;border-radius:7px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 14h13v4H3z" fill="white"/><path d="M10 10h8v4h-8z" fill="white" opacity="0.8"/><circle cx="6.5" cy="19" r="2.5" fill="none" stroke="white" stroke-width="1.8"/><circle cx="14.5" cy="19" r="2" fill="none" stroke="white" stroke-width="1.8"/></svg></div><span style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418">AgriRent</span></div>
+      <h1 style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#0F2418;flex:1">My Profile</h1>
+    </header>
+    <div style="max-width:1000px;margin:0 auto;padding:28px 32px 90px;display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="background:white;border-radius:16px;border:1px solid #E5E0D5;padding:24px;text-align:center">
+          <div style="width:80px;height:80px;border-radius:50%;background:#2D5C40;display:flex;align-items:center;justify-content:center;font-family:'Sora';font-size:30px;font-weight:700;color:white;margin:0 auto 14px">A</div>
+          <h2 style="font-family:'Sora';font-size:17px;font-weight:700;color:#0F2418;margin-bottom:4px">Arjun Kumar</h2>
+          <p style="font-size:13px;color:#8A9E92;margin-bottom:12px">Farmer · Renter · Ludhiana, PB</p>
+          <div style="display:flex;justify-content:center;gap:6px;margin-bottom:16px;flex-wrap:wrap"><span style="background:#E8F3EC;color:#2D5C40;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">✓ Aadhaar</span><span style="background:#E8F3EC;color:#2D5C40;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">✓ KYC Done</span></div>
+          <button style="width:100%;background:#F5F2EB;border:1.5px solid #E5E0D5;color:#0F2418;padding:9px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer">Edit Photo</button>
+        </div>
+        <div style="background:white;border-radius:16px;border:1px solid #E5E0D5;padding:18px">
+          <h3 style="font-family:'Sora';font-size:13px;font-weight:700;color:#0F2418;margin-bottom:14px">Activity Summary</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Total Bookings</span><strong>18</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Member Since</span><strong>Jan 2025</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Total Spent</span><strong style="color:#2D5C40">₹72,400</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5C6B62">Avg Rating Given</span><strong>4.7 ★</strong></div>
+          </div>
+        </div>
+        <button onClick="{{ goLanding }}" style="background:transparent;border:1.5px solid #FEEEEB;color:#C0391A;padding:10px;border-radius:10px;font-size:13px;cursor:pointer">Sign Out</button>
+      </div>
+      <div style="background:white;border-radius:16px;border:1px solid #E5E0D5;overflow:hidden">
+        <div style="display:flex;border-bottom:1px solid #E5E0D5;padding:0 6px;overflow-x:auto">
+          <button onClick="{{ setProfilePersonal }}" style="{{ profTab.personal }}">Personal Info</button>
+          <button onClick="{{ setProfileBank }}" style="{{ profTab.bank }}">Bank Details</button>
+          <button onClick="{{ setProfileKyc }}" style="{{ profTab.kyc }}">KYC Status</button>
+          <button onClick="{{ setProfilePrefs }}" style="{{ profTab.prefs }}">Preferences</button>
+        </div>
+        <div style="padding:24px">
+          <sc-if value="{{ isProfPersonal }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Full Name</label><input type="text" value="Arjun Kumar" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Mobile</label><input type="tel" value="+91 98765 43210" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              </div>
+              <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Email</label><input type="email" value="arjun.kumar@gmail.com" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">State</label><select style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;color:#0F2418;outline:none;background:white;cursor:pointer"><option selected>Punjab</option><option>Maharashtra</option><option>UP</option></select></div>
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">District</label><input type="text" value="Ludhiana" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              </div>
+              <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:8px">Farm Size</label><div style="display:flex;gap:8px"><button style="flex:1;padding:9px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">1–5 ac</button><button style="flex:1;padding:9px;border:1.5px solid #2D5C40;border-radius:8px;background:#E8F3EC;font-size:12px;color:#2D5C40;font-weight:600;cursor:pointer">5–15 ac</button><button style="flex:1;padding:9px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">15–50 ac</button><button style="flex:1;padding:9px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;font-size:12px;color:#5C6B62;cursor:pointer">50+ ac</button></div></div>
+              <button style="background:#2D5C40;border:none;color:white;padding:12px 28px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;align-self:flex-start">Save Changes</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isProfBank }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:#E8F3EC;border-radius:10px;padding:12px 14px;font-size:13px;color:#2D5C40;font-weight:500">Bank details are used for monthly escrow payouts to equipment owners.</div>
+              <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Account Holder Name</label><input type="text" placeholder="As per bank records" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">Account Number</label><input type="text" placeholder="0123456789" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+                <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">IFSC Code</label><input type="text" placeholder="PUNB0123456" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              </div>
+              <div><label style="display:block;font-size:13px;font-weight:600;color:#1A231E;margin-bottom:6px">UPI ID (optional)</label><input type="text" placeholder="arjun@upi" style="width:100%;padding:11px 14px;border:1.5px solid #DDD8CE;border-radius:10px;font-size:14px;color:#0F2418;outline:none;background:white" /></div>
+              <button style="background:#2D5C40;border:none;color:white;padding:12px 28px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;align-self:flex-start">Save Bank Details</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isProfKyc }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="background:#E8F3EC;border-radius:10px;padding:12px 14px;font-size:13px;color:#2D5C40;font-weight:600">KYC Verified — Full platform access enabled</div>
+              <div style="background:#F9F7F3;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">Aadhaar Card</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">XXXX XXXX 4821</div></div><span style="background:#E8F3EC;color:#2D5C40;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px">✓ Verified</span></div>
+              <div style="background:#F9F7F3;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">Farm Land Record (Khasra)</div><div style="font-size:12px;color:#8A9E92;margin-top:2px">Verified Jun 2, 2025</div></div><span style="background:#E8F3EC;color:#2D5C40;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px">✓ Verified</span></div>
+              <div style="background:#FEF3CD;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;font-weight:600;color:#0F2418">PAN Card</div><div style="font-size:12px;color:#92600A;margin-top:2px">Required for transactions &gt; ₹50,000</div></div><button style="background:#D4810A;border:none;color:white;padding:5px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Upload Now</button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isProfPrefs }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div><h3 style="font-size:13px;font-weight:700;color:#0F2418;margin-bottom:12px">Notifications</h3><div style="display:flex;flex-direction:column;gap:8px"><label style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#F9F7F3;border-radius:10px;cursor:pointer"><span style="font-size:13px;font-weight:500;color:#0F2418">Booking confirmations</span><input type="checkbox" checked style="accent-color:#2D5C40" /></label><label style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#F9F7F3;border-radius:10px;cursor:pointer"><span style="font-size:13px;font-weight:500;color:#0F2418">Payment updates</span><input type="checkbox" checked style="accent-color:#2D5C40" /></label><label style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#F9F7F3;border-radius:10px;cursor:pointer"><span style="font-size:13px;font-weight:500;color:#0F2418">New equipment near me</span><input type="checkbox" checked style="accent-color:#2D5C40" /></label><label style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#F9F7F3;border-radius:10px;cursor:pointer"><span style="font-size:13px;font-weight:500;color:#0F2418">Promotions</span><input type="checkbox" style="accent-color:#2D5C40" /></label></div></div>
+              <div><h3 style="font-size:13px;font-weight:700;color:#0F2418;margin-bottom:12px">App Language</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button style="padding:9px 18px;border:1.5px solid #2D5C40;border-radius:8px;background:#E8F3EC;color:#2D5C40;font-size:13px;font-weight:600;cursor:pointer">English</button><button style="padding:9px 18px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;color:#5C6B62;font-size:13px;cursor:pointer">हिंदी</button><button style="padding:9px 18px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;color:#5C6B62;font-size:13px;cursor:pointer">ਪੰਜਾਬੀ</button><button style="padding:9px 18px;border:1.5px solid #DDD8CE;border-radius:8px;background:white;color:#5C6B62;font-size:13px;cursor:pointer">मराठी</button></div></div>
+              <button style="background:#2D5C40;border:none;color:white;padding:12px 28px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;align-self:flex-start">Save Preferences</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    page: 'landing',
+    onboardStep: 1,
+    role: null,
+    activeFilter: 'All',
+    duration: 3,
+    durationUnit: 'day',
+    distanceKm: 45,
+    includeOperator: false,
+    includeDamageWaiver: true,
+    includeFuel: false,
+    bookingStep: 0,
+    dashTab: 'overview',
+    signinTab: 'otp',
+    otpSent: false,
+    mbFilter: 'all',
+    handoverChecked: [true, true, false, false, false],
+    addStep: 1,
+    activeConv: 0,
+    profileTab: 'personal'
+  };
+
+  ALL_EQ = [
+    { id:1, name:'Mahindra 575 DI', type:'Tractor',      hp:45,  price:1200, location:'Ludhiana, PB',  rating:4.8, reviews:124, distance:12, badge:'Top Rated', hasBadge:true,  grad:'linear-gradient(135deg,#122A1C,#2D6B45)' },
+    { id:2, name:'John Deere 5050D', type:'Tractor',     hp:50,  price:1500, location:'Amritsar, PB',  rating:4.9, reviews:87,  distance:28, badge:'Verified',  hasBadge:true,  grad:'linear-gradient(135deg,#1E3B1E,#4A7C40)' },
+    { id:3, name:'Preet 949 Harvester', type:'Harvester',hp:105, price:3500, location:'Patiala, PB',   rating:4.7, reviews:45,  distance:35, badge:'',          hasBadge:false, grad:'linear-gradient(135deg,#3D2800,#8B5A10)' },
+    { id:4, name:'Sonalika DI 75', type:'Tractor',       hp:75,  price:1800, location:'Bhatinda, PB',  rating:4.6, reviews:63,  distance:54, badge:'',          hasBadge:false, grad:'linear-gradient(135deg,#1A2E1A,#3D6B3D)' },
+    { id:5, name:'VST Power Tiller', type:'Power Tiller',hp:12,  price:600,  location:'Jalandhar, PB', rating:4.5, reviews:38,  distance:18, badge:'New',       hasBadge:true,  grad:'linear-gradient(135deg,#152035,#2D4A7C)' },
+    { id:6, name:'Maschio Rotavator', type:'Rotavator',  hp:30,  price:900,  location:'Moga, PB',      rating:4.8, reviews:29,  distance:42, badge:'',          hasBadge:false, grad:'linear-gradient(135deg,#2A1810,#6B4020)' }
+  ];
+
+  BOOKINGS = [
+    { id:'BK-2401', equipment:'Mahindra 575 DI',  renter:'Arjun Kumar',    from:'Jun 14', to:'Jun 17', amount:'4,890', status:'Active' },
+    { id:'BK-2398', equipment:'Sonalika DI 75',   renter:'Priya Sharma',   from:'Jun 10', to:'Jun 13', amount:'6,120', status:'Completed' },
+    { id:'BK-2391', equipment:'Mahindra 575 DI',  renter:'Baldev Singh',   from:'Jun 5',  to:'Jun 9',  amount:'7,200', status:'Completed' },
+    { id:'BK-2387', equipment:'VST Power Tiller', renter:'Meera Patel',    from:'Jun 2',  to:'Jun 3',  amount:'1,380', status:'Completed' },
+    { id:'BK-2402', equipment:'Sonalika DI 75',   renter:'Kulwant Singh',  from:'Jun 19', to:'Jun 22', amount:'7,200', status:'Upcoming' }
+  ];
+
+  VERIFICATIONS = [
+    { name:'Ramesh Patel',         type:'Owner',        location:'Vadodara, GJ',  docs:'Aadhaar, Land Record', submitted:'2h ago' },
+    { name:'Kishan Coop Ltd.',     type:'Cooperative',  location:'Nanded, MH',    docs:'GST, Equipment RC',    submitted:'5h ago' },
+    { name:'Sunita Devi',          type:'Owner',        location:'Ludhiana, PB',  docs:'Aadhaar, Tractor RC',  submitted:'8h ago' },
+    { name:'Fast Agri Transport',  type:'Transporter',  location:'Amritsar, PB',  docs:'Fleet License',        submitted:'1d ago' }
+  ];
+
+  EARNINGS = [
+    { month:'Jan', amt:14200 }, { month:'Feb', amt:18500 }, { month:'Mar', amt:32100 },
+    { month:'Apr', amt:21400 }, { month:'May', amt:19800 }, { month:'Jun', amt:18500 }
+  ];
+
+  MY_BOOKINGS = [
+    { id:'BK-2401', equipment:'Mahindra 575 DI Tractor', owner:'Gurpreet Singh', location:'Ludhiana, PB',  from:'Jun 14', to:'Jun 17', days:'3 days', amount:'4,890',  status:'Active',    grad:'linear-gradient(135deg,#122A1C,#2D6B45)' },
+    { id:'BK-2395', equipment:'Preet 949 Harvester',     owner:'Surjit Kaur',   location:'Patiala, PB',   from:'Jun 8',  to:'Jun 11', days:'3 days', amount:'11,200', status:'Completed', grad:'linear-gradient(135deg,#3D2800,#8B5A10)' },
+    { id:'BK-2388', equipment:'VST Power Tiller',        owner:'Ramesh Kumar',  location:'Jalandhar, PB', from:'May 28', to:'May 29', days:'1 day',  amount:'720',    status:'Completed', grad:'linear-gradient(135deg,#152035,#2D4A7C)' },
+    { id:'BK-2402', equipment:'Sonalika DI 75 Tractor',  owner:'Amarjit Singh', location:'Bhatinda, PB',  from:'Jun 19', to:'Jun 22', days:'3 days', amount:'6,200',  status:'Upcoming',  grad:'linear-gradient(135deg,#1A2E1A,#3D6B3D)' }
+  ];
+
+  CONVERSATIONS = [
+    { id:0, name:'Gurpreet Singh',   initials:'G',  avatarBg:'#2D5C40', equipment:'Mahindra 575 DI',    preview:'Thanks, ready by 8am!',              time:'2m',     unread:true  },
+    { id:1, name:'Surjit Kaur',      initials:'S',  avatarBg:'#8B5A10', equipment:'Preet 949 Harvester', preview:'Harvester available Jun 8-12',        time:'1h',     unread:true  },
+    { id:2, name:'Ramesh Kumar',     initials:'R',  avatarBg:'#2D4A7C', equipment:'VST Power Tiller',    preview:'Booking confirmed, payment received', time:'Jun 14', unread:false },
+    { id:3, name:'AgriRent Support', initials:'AR', avatarBg:'#0F2418', equipment:'Platform',            preview:'Your KYC verification is complete!',  time:'Jun 10', unread:false }
+  ];
+
+  CHAT_MESSAGES = [
+    { text:'Hi, is the Mahindra 575 DI available June 14-17?',                            time:'Jun 13, 3:15pm', mine:false },
+    { text:'Yes! Ready for 9am pickup on June 14.',                                        time:'Jun 13, 3:42pm', mine:true  },
+    { text:'Can I bring my own operator or hire yours?',                                   time:'Jun 13, 4:10pm', mine:false },
+    { text:'Bring your own. Booking confirmed once escrow payment clears.',                time:'Jun 13, 4:28pm', mine:true  },
+    { text:'Great, thanks. I will be there by 8am.',                                       time:'Jun 14, 7:55am', mine:false }
+  ];
+
+  NOTIF_DATA = [
+    { label:'Today', items:[
+      { icon:'BK',  title:'Booking Confirmed',       body:'BK-2401: Mahindra 575 DI confirmed Jun 14-17. Escrow Rs.4,890 held.',   time:'2 hours ago', type:'booking', unread:true  },
+      { icon:'GPS', title:'GPS: Equipment Active',   body:'Your rented Mahindra 575 DI is operating near Ludhiana tehsil.',         time:'4 hours ago', type:'gps',     unread:true  },
+      { icon:'PAY', title:'Payment Processed',       body:'Rs.4,890 debited for BK-2401. Held in secure escrow until return.',      time:'6 hours ago', type:'payment', unread:false }
+    ]},
+    { label:'Yesterday', items:[
+      { icon:'REV', title:'Rate Your Experience',    body:'How was the Preet 949 Harvester? Leave a rating for Surjit Kaur.',       time:'Jun 16, 9:00am',  type:'review',  unread:false },
+      { icon:'OK',  title:'Booking Completed',       body:'BK-2395: Preet 949 Harvester rental completed. Escrow released.',        time:'Jun 16, 6:30pm',  type:'booking', unread:false },
+      { icon:'NEW', title:'3 New Tractors Near You', body:'New equipment listed within 20km of Ludhiana this week.',                 time:'Jun 16, 10:00am', type:'info',    unread:false }
+    ]}
+  ];
+
+  HANDOVER_LABELS = [
+    { label:'Equipment in agreed condition — no new damage',    note:'Photo evidence attached' },
+    { label:'All attachments present (hitch, PTO, implements)', note:null },
+    { label:'Fuel level matches agreed amount at pickup',       note:null },
+    { label:'Engine hours documented at return',                note:'2340 hrs at pickup · 2361 hrs now' },
+    { label:'Digital contract signed by both parties',          note:null }
+  ];
+
+  fmt(n) { return n.toLocaleString('en-IN'); }
+
+  navBtnStyle(active) {
+    return {
+      padding:'7px 14px', borderRadius:'32px', border:'none', cursor:'pointer',
+      fontFamily:'DM Sans', fontSize:'13px', fontWeight: active ? 600 : 500,
+      background: active ? '#2D5C40' : 'transparent',
+      color: active ? 'white' : '#9BBDA8', transition:'all 0.2s'
+    };
+  }
+
+  sidebarBtnStyle(active) {
+    return {
+      display:'flex', alignItems:'center', width:'100%', padding:'9px 12px',
+      borderRadius:'8px', border:'none', cursor:'pointer', fontFamily:'DM Sans',
+      fontSize:'13px', fontWeight: active ? 600 : 500,
+      color: active ? 'white' : 'rgba(255,255,255,0.48)',
+      background: active ? 'rgba(255,255,255,0.1)' : 'transparent',
+      textAlign:'left', marginBottom:'2px'
+    };
+  }
+
+  roleCardStyle(sel) {
+    return {
+      display:'flex', alignItems:'center', gap:'14px', width:'100%',
+      padding:'16px 18px', borderRadius:'12px', border:'1.5px solid',
+      borderColor: sel ? '#2D5C40' : '#DDD8CE',
+      background: sel ? '#F0F9F4' : 'white',
+      cursor:'pointer', textAlign:'left', fontFamily:'DM Sans',
+      boxShadow: sel ? '0 0 0 3px rgba(45,92,64,0.1)' : 'none'
+    };
+  }
+
+  stepLabelStyle(active, done) {
+    return {
+      display:'flex', alignItems:'center', gap:'7px', fontSize:'13px',
+      fontWeight: active ? 600 : 400,
+      color: active ? '#0F2418' : (done ? '#2D5C40' : '#8A9E92')
+    };
+  }
+
+  stepDotStyle(active, done) {
+    return {
+      width:'22px', height:'22px', borderRadius:'50%', display:'flex',
+      alignItems:'center', justifyContent:'center', fontSize:'11px', fontWeight:700,
+      background: active ? '#2D5C40' : (done ? '#E8F3EC' : '#F0EDE6'),
+      color: active ? 'white' : (done ? '#2D5C40' : '#8A9E92'), flexShrink:0
+    };
+  }
+
+  unitTabStyle(durationUnit, unit) {
+    const active = durationUnit === unit;
+    return {
+      flex:1, padding:'7px 4px', border:'none', cursor:'pointer', borderRadius:'7px',
+      fontFamily:'DM Sans', fontSize:'13px', fontWeight: active ? 600 : 400,
+      background: active ? 'white' : 'transparent',
+      color: active ? '#0F2418' : '#8A9E92',
+      boxShadow: active ? '0 1px 4px rgba(0,0,0,0.1)' : 'none', textAlign:'center'
+    };
+  }
+
+  statusStyle(s) {
+    if (s === 'Active')    return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'rgba(34,165,93,0.15)', color:'#22A55D' };
+    if (s === 'Upcoming')  return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'rgba(212,129,10,0.15)', color:'#D4810A' };
+    return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'#F0F0EE', color:'#8A9E92' };
+  }
+
+  typeStyle(t) {
+    if (t === 'Owner')       return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'#E8F3EC', color:'#2D5C40' };
+    if (t === 'Cooperative') return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'#EEF0FF', color:'#4A5FDB' };
+    if (t === 'Transporter') return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'#FEF3CD', color:'#92600A' };
+    return { display:'inline-block', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, background:'#F0F0EE', color:'#8A9E92' };
+  }
+
+  signinTabStyle(active) {
+    return { flex:1, padding:'8px 10px', borderRadius:'8px', border:'none', cursor:'pointer', fontFamily:"'DM Sans'", fontSize:'14px', fontWeight:active?600:400, background:active?'#2D5C40':'transparent', color:active?'white':'#8A9E92' };
+  }
+
+  filterTabStyle(active) {
+    return { padding:'8px 16px', borderRadius:'32px', cursor:'pointer', fontFamily:"'DM Sans'", fontSize:'13px', fontWeight:active?600:500, border:'1.5px solid', borderColor:active?'#2D5C40':'#DDD8CE', background:active?'#2D5C40':'white', color:active?'white':'#5C6B62', whiteSpace:'nowrap' };
+  }
+
+  profTabStyle(active) {
+    return { padding:'12px 18px', border:'none', cursor:'pointer', fontFamily:"'DM Sans'", fontSize:'14px', fontWeight:active?600:400, color:active?'#2D5C40':'#8A9E92', borderBottom:active?'2px solid #2D5C40':'2px solid transparent', background:'transparent', whiteSpace:'nowrap' };
+  }
+
+  addDotStyle(current, step) {
+    const done=current>step, active=current===step;
+    return { width:'26px', height:'26px', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'12px', fontWeight:700, background:(active||done)?'#2D5C40':'#DDD8CE', color:(active||done)?'white':'#8A9E92', flexShrink:0 };
+  }
+
+  convItemStyle(active) {
+    return { display:'flex', alignItems:'flex-start', gap:'10px', padding:'14px 16px', cursor:'pointer', borderBottom:'1px solid #F9F7F3', background:active?'#F0F9F4':'white', borderLeft:active?'3px solid #2D5C40':'3px solid transparent' };
+  }
+
+  renderVals() {
+    const {
+      page, onboardStep, role, activeFilter, duration, durationUnit,
+      distanceKm, includeOperator, includeDamageWaiver, includeFuel,
+      bookingStep, dashTab,
+      signinTab, otpSent, mbFilter, handoverChecked, addStep, activeConv, profileTab
+    } = this.state;
+
+    const isLanding       = page === 'landing';
+    const isSearch        = page === 'search';
+    const isDetail        = page === 'detail';
+    const isDashboard     = page === 'dashboard';
+    const isAdmin         = page === 'admin';
+    const isOnboard       = page === 'onboard';
+    const isSignin        = page === 'signin';
+    const isMyBookings    = page === 'mybookings';
+    const isBookingDetail = page === 'bookingdetail';
+    const isAddEquipment  = page === 'addequipment';
+    const isMessages      = page === 'messages';
+    const isNotifications = page === 'notifications';
+    const isProfile       = page === 'profile';
+
+    const goLanding       = () => this.setState({ page:'landing' });
+    const goSearch        = () => this.setState({ page:'search' });
+    const goDetail        = () => this.setState({ page:'detail', bookingStep:0 });
+    const goDashboard     = () => this.setState({ page:'dashboard', dashTab:'overview' });
+    const goAdmin         = () => this.setState({ page:'admin' });
+    const goOnboard       = () => this.setState({ page:'onboard', onboardStep:1 });
+    const goSignin        = () => this.setState({ page:'signin', otpSent:false });
+    const goMyBookings    = () => this.setState({ page:'mybookings' });
+    const goBookingDetail = () => this.setState({ page:'bookingdetail' });
+    const goAddEquipment  = () => this.setState({ page:'addequipment', addStep:1 });
+    const goMessages      = () => this.setState({ page:'messages' });
+    const goNotifications = () => this.setState({ page:'notifications' });
+    const goProfile       = () => this.setState({ page:'profile', profileTab:'personal' });
+
+    const nb = {
+      landing:       this.navBtnStyle(isLanding),
+      signin:        this.navBtnStyle(isSignin),
+      search:        this.navBtnStyle(isSearch),
+      detail:        this.navBtnStyle(isDetail),
+      mybookings:    this.navBtnStyle(isMyBookings),
+      bookingdetail: this.navBtnStyle(isBookingDetail),
+      dashboard:     this.navBtnStyle(isDashboard),
+      addequipment:  this.navBtnStyle(isAddEquipment),
+      messages:      this.navBtnStyle(isMessages),
+      notifications: this.navBtnStyle(isNotifications),
+      profile:       this.navBtnStyle(isProfile),
+      admin:         this.navBtnStyle(isAdmin),
+      onboard:       this.navBtnStyle(isOnboard)
+    };
+
+    // Calculator
+    const durationDays = durationUnit === 'hour' ? duration / 8 : durationUnit === 'week' ? duration * 7 : duration;
+    const durationMax  = durationUnit === 'hour' ? 24 : durationUnit === 'week' ? 8 : 30;
+    const baseRate     = 1200;
+    const baseTotal    = Math.round(baseRate * durationDays);
+    const transportFee = distanceKm * 12;
+    const insurance    = Math.round(baseTotal * 0.03);
+    const fuelCost     = includeFuel     ? Math.round(400 * durationDays) : 0;
+    const opCost       = includeOperator ? Math.round(800 * durationDays) : 0;
+    const waiverCost   = includeDamageWaiver ? Math.round(200 * durationDays) : 0;
+    const sub          = baseTotal + transportFee + insurance + fuelCost + opCost + waiverCost;
+    const surge        = Math.round(sub * 0.15);
+    const discRate     = durationDays >= 7 ? 0.10 : durationDays >= 3 ? 0.05 : 0;
+    const disc         = Math.round(sub * discRate);
+    const grandTotal   = sub + surge - disc;
+
+    const durationUnitStyle = {
+      hour: this.unitTabStyle(durationUnit, 'hour'),
+      day:  this.unitTabStyle(durationUnit, 'day'),
+      week: this.unitTabStyle(durationUnit, 'week')
+    };
+
+    // Equipment cards
+    const mkWrap = (eq, h) => ({ height: h + 'px', position:'relative', overflow:'hidden', background: eq.grad, flexShrink:0 });
+    const filters    = ['All', 'Tractor', 'Harvester', 'Power Tiller', 'Rotavator'];
+    const filtered   = activeFilter === 'All' ? this.ALL_EQ : this.ALL_EQ.filter(e => e.type === activeFilter);
+    const filterBtns = filters.map(f => ({
+      label: f,
+      onClick: () => this.setState({ activeFilter: f }),
+      style: {
+        padding:'8px 18px', borderRadius:'32px', cursor:'pointer', fontFamily:'DM Sans',
+        fontSize:'13px', fontWeight: activeFilter===f ? 600 : 500,
+        border:'1.5px solid', borderColor: activeFilter===f ? '#2D5C40' : '#DDD8CE',
+        background: activeFilter===f ? '#2D5C40' : 'white',
+        color: activeFilter===f ? 'white' : '#5C6B62', whiteSpace:'nowrap'
+      }
+    }));
+
+    const equipmentCards = filtered.map(eq => ({ ...eq, gradWrap: mkWrap(eq, 170) }));
+    const featuredCards  = this.ALL_EQ.slice(0, 3).map(eq => ({ ...eq, gradWrap: mkWrap(eq, 170) }));
+
+    // Bookings
+    const recentBookings = this.BOOKINGS.map(bk => ({ ...bk, statusStyle: this.statusStyle(bk.status) }));
+
+    // Earnings chart
+    const maxAmt = Math.max(...this.EARNINGS.map(d => d.amt));
+    const earningsData = this.EARNINGS.map(d => ({
+      month: d.month,
+      kAmount: (d.amt / 1000).toFixed(1),
+      barStyle:   { width:'100%', borderRadius:'3px 3px 0 0', background: d.month==='Jun' ? '#7DC49A' : '#2D5C40', height: Math.round(d.amt / maxAmt * 80) + 'px' },
+      barStyleLg: { width:'100%', borderRadius:'4px 4px 0 0', background: d.month==='Jun' ? '#7DC49A' : '#2D5C40', height: Math.round(d.amt / maxAmt * 100) + 'px' }
+    }));
+
+    // Owner listings
+    const ownerListings = this.ALL_EQ.slice(0, 3).map(eq => ({
+      ...eq, statusLabel: 'Active',
+      gradStyle: { height:'130px', background: eq.grad, position:'relative' }
+    }));
+
+    // Dashboard tabs
+    const isDashOverview  = dashTab === 'overview';
+    const isDashListings  = dashTab === 'listings';
+    const isDashBookings  = dashTab === 'bookings';
+    const isDashEarnings  = dashTab === 'earnings';
+    const dashTitles      = { overview:'Overview', listings:'My Equipment Listings', bookings:'Booking Management', earnings:'Earnings & Payouts' };
+    const sidebarTab      = {
+      overview: this.sidebarBtnStyle(isDashOverview),
+      listings: this.sidebarBtnStyle(isDashListings),
+      bookings: this.sidebarBtnStyle(isDashBookings),
+      earnings: this.sidebarBtnStyle(isDashEarnings)
+    };
+
+    // Admin verifications
+    const pendingVerifications = this.VERIFICATIONS.map(pv => ({ ...pv, typeStyle: this.typeStyle(pv.type) }));
+
+    // Onboarding
+    const isStep1          = onboardStep === 1;
+    const isStep2          = onboardStep === 2;
+    const isStep3          = onboardStep === 3;
+    const isRoleRenter     = role === 'renter';
+    const isRoleOwner      = role === 'owner';
+    const isRoleTransporter = role === 'transporter';
+
+    return {
+      isLanding, isSearch, isDetail, isDashboard, isAdmin, isOnboard,
+      goLanding, goSearch, goDetail, goDashboard, goAdmin, goOnboard, nb,
+
+      // Equipment & search
+      featuredCards, equipmentCards, filterBtns,
+      resultCount: filtered.length,
+
+      // Calculator values
+      duration, durationUnit, distanceKm, durationMax, durationUnitStyle,
+      includeOperator, includeDamageWaiver, includeFuel,
+      baseTotalFmt:    this.fmt(baseTotal),
+      transportFeeFmt: this.fmt(transportFee),
+      insuranceFmt:    this.fmt(insurance),
+      operatorFeeFmt:  this.fmt(opCost),
+      damageWaiverFmt: this.fmt(waiverCost),
+      fuelFmt:         this.fmt(fuelCost),
+      surgeFmt:        this.fmt(surge),
+      discountFmt:     this.fmt(disc),
+      grandTotalFmt:   this.fmt(grandTotal),
+      grandTotal,
+      hasDiscount:     discRate > 0,
+      discountLabel:   durationDays >= 7 ? '10% Weekly Discount' : '5% Multi-day Discount',
+
+      // Calculator handlers
+      setDuration:        (e) => this.setState({ duration: parseInt(e.target.value) || 1 }),
+      setDistance:        (e) => this.setState({ distanceKm: parseInt(e.target.value) || 0 }),
+      setHours:           () => this.setState({ durationUnit:'hour', duration: Math.min(this.state.duration, 24) }),
+      setDays:            () => this.setState({ durationUnit:'day',  duration: Math.min(this.state.duration, 30) }),
+      setWeeks:           () => this.setState({ durationUnit:'week', duration: Math.min(this.state.duration, 8) }),
+      toggleOperator:     () => this.setState(s => ({ includeOperator: !s.includeOperator })),
+      toggleDamageWaiver: () => this.setState(s => ({ includeDamageWaiver: !s.includeDamageWaiver })),
+      toggleFuel:         () => this.setState(s => ({ includeFuel: !s.includeFuel })),
+      bookEquipment:      () => this.setState({ bookingStep: 1 }),
+      confirmBooking:     () => this.setState({ bookingStep: 2 }),
+      cancelConfirm:      () => this.setState({ bookingStep: 0 }),
+      resetBooking:       () => this.setState({ bookingStep: 0, page:'search' }),
+      isBookingCalc:      bookingStep === 0,
+      isBookingConfirm:   bookingStep === 1,
+      isBookingSuccess:   bookingStep === 2,
+
+      // Dashboard
+      recentBookings, earningsData, ownerListings,
+      isDashOverview, isDashListings, isDashBookings, isDashEarnings,
+      dashboardTitle: dashTitles[dashTab] || 'Overview',
+      sidebarTab,
+      setTabOverview: () => this.setState({ dashTab:'overview' }),
+      setTabListings: () => this.setState({ dashTab:'listings' }),
+      setTabBookings: () => this.setState({ dashTab:'bookings' }),
+      setTabEarnings: () => this.setState({ dashTab:'earnings' }),
+
+      // Admin
+      pendingVerifications,
+
+      // Onboarding
+      isStep1, isStep2, isStep3,
+      isRoleRenter, isRoleOwner, isRoleTransporter,
+      onboardStep1Style: this.stepLabelStyle(isStep1, onboardStep > 1),
+      onboardStep2Style: this.stepLabelStyle(isStep2, onboardStep > 2),
+      onboardStep3Style: this.stepLabelStyle(isStep3, false),
+      onboardDot1: this.stepDotStyle(isStep1, onboardStep > 1),
+      onboardDot2: this.stepDotStyle(isStep2, onboardStep > 2),
+      onboardDot3: this.stepDotStyle(isStep3, false),
+      roleCardRenter:       this.roleCardStyle(isRoleRenter),
+      roleCardOwner:        this.roleCardStyle(isRoleOwner),
+      roleCardTransporter:  this.roleCardStyle(isRoleTransporter),
+      setRoleRenter:        () => this.setState({ role:'renter' }),
+      setRoleOwner:         () => this.setState({ role:'owner' }),
+      setRoleTransporter:   () => this.setState({ role:'transporter' }),
+      nextStep: () => this.setState(s => ({ onboardStep: Math.min(s.onboardStep + 1, 3) })),
+      prevStep: () => this.setState(s => ({ onboardStep: Math.max(s.onboardStep - 1, 1) })),
+
+      // ── New screens ──
+      isSignin, isMyBookings, isBookingDetail, isAddEquipment, isMessages, isNotifications, isProfile,
+      goSignin, goMyBookings, goBookingDetail, goAddEquipment, goMessages, goNotifications, goProfile,
+
+      // Sign In
+      isSigninOtp:    signinTab === 'otp',
+      isSigninEmail:  signinTab === 'email',
+      isOtpSent:      otpSent,
+      isOtpNotSent:   !otpSent,
+      signinTabOtp:   this.signinTabStyle(signinTab === 'otp'),
+      signinTabEmail: this.signinTabStyle(signinTab === 'email'),
+      setSigninOtp:   () => this.setState({ signinTab:'otp' }),
+      setSigninEmail: () => this.setState({ signinTab:'email' }),
+      sendOtp:        () => this.setState({ otpSent:true }),
+      resetOtp:       () => this.setState({ otpSent:false }),
+
+      // My Bookings
+      myBookingsList: this.MY_BOOKINGS.map(bk => ({
+        ...bk,
+        thumbStyle:  { width:'130px', flexShrink:0, background:bk.grad, minHeight:'110px' },
+        statusStyle: this.statusStyle(bk.status)
+      })),
+      mbTab: {
+        all:       this.filterTabStyle(mbFilter === 'all'),
+        active:    this.filterTabStyle(mbFilter === 'active'),
+        upcoming:  this.filterTabStyle(mbFilter === 'upcoming'),
+        completed: this.filterTabStyle(mbFilter === 'completed')
+      },
+      setMBAll:       () => this.setState({ mbFilter:'all' }),
+      setMBActive:    () => this.setState({ mbFilter:'active' }),
+      setMBUpcoming:  () => this.setState({ mbFilter:'upcoming' }),
+      setMBCompleted: () => this.setState({ mbFilter:'completed' }),
+
+      // Booking Detail
+      handoverItems: this.HANDOVER_LABELS.map((h, i) => {
+        const idx = i;
+        return {
+          label: h.label, note: h.note||'', hasNote: !!h.note,
+          checked: handoverChecked[idx],
+          toggle: () => this.setState(s => { const a=[...s.handoverChecked]; a[idx]=!a[idx]; return {handoverChecked:a}; })
+        };
+      }),
+
+      // Add Equipment
+      addStep,
+      isAddStep1: addStep===1, isAddStep2: addStep===2, isAddStep3: addStep===3, isAddStep4: addStep===4,
+      addStepItems: [1,2,3,4].map(n => ({
+        num:n, notLast:n<4,
+        dotStyle:  this.addDotStyle(addStep, n),
+        lineStyle: { width:'30px', height:'2px', background:addStep>n?'#2D5C40':'#DDD8CE', margin:'0 4px' }
+      })),
+      nextAddStep: () => this.setState(s => ({ addStep:Math.min(s.addStep+1,4) })),
+      prevAddStep: () => this.setState(s => ({ addStep:Math.max(s.addStep-1,1) })),
+
+      // Messages
+      conversations: this.CONVERSATIONS.map(c => ({
+        ...c,
+        select:    () => this.setState({ activeConv:c.id }),
+        itemStyle: this.convItemStyle(activeConv === c.id)
+      })),
+      chatMessages: this.CHAT_MESSAGES.map(m => ({
+        ...m,
+        wrapStyle:   { display:'flex', justifyContent:m.mine?'flex-end':'flex-start' },
+        bubbleStyle: { maxWidth:'72%', padding:'10px 14px', borderRadius:m.mine?'14px 14px 4px 14px':'14px 14px 14px 4px', background:m.mine?'#2D5C40':'white', color:m.mine?'white':'#1A231E', border:m.mine?'none':'1px solid #E5E0D5', boxShadow:'0 1px 4px rgba(0,0,0,0.06)' },
+        timeStyle:   { fontSize:'11px', marginTop:'4px', opacity:0.6, textAlign:m.mine?'right':'left' }
+      })),
+
+      // Notifications
+      notifGroups: this.NOTIF_DATA.map(grp => ({
+        label: grp.label,
+        items: grp.items.map(n => ({
+          ...n,
+          wrapStyle: { display:'flex', alignItems:'flex-start', gap:'12px', padding:'14px 16px', borderRadius:'12px', background:n.unread?'white':'#F9F7F3', border:n.unread?'1px solid #E5E0D5':'1px solid transparent', marginBottom:'4px' },
+          iconStyle: { width:'36px', height:'36px', borderRadius:'10px', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'9px', fontWeight:700, letterSpacing:'0.3px', background:n.type==='booking'?'#E8F3EC':n.type==='payment'?'#FEF3CD':n.type==='gps'?'#EEF0FF':n.type==='review'?'#FEF3CD':'#F5F2EB', color:n.type==='booking'?'#2D5C40':n.type==='payment'?'#92600A':n.type==='gps'?'#4A5FDB':n.type==='review'?'#92600A':'#5C6B62', flexShrink:0 }
+        }))
+      })),
+
+      // Profile
+      profileTab,
+      isProfPersonal: profileTab==='personal', isProfBank: profileTab==='bank',
+      isProfKyc: profileTab==='kyc', isProfPrefs: profileTab==='prefs',
+      profTab: {
+        personal: this.profTabStyle(profileTab==='personal'),
+        bank:     this.profTabStyle(profileTab==='bank'),
+        kyc:      this.profTabStyle(profileTab==='kyc'),
+        prefs:    this.profTabStyle(profileTab==='prefs')
+      },
+      setProfilePersonal: () => this.setState({ profileTab:'personal' }),
+      setProfileBank:     () => this.setState({ profileTab:'bank' }),
+      setProfileKyc:      () => this.setState({ profileTab:'kyc' }),
+      setProfilePrefs:    () => this.setState({ profileTab:'prefs' })
+    };
+  }
+}
+</script>
+</body>
+</html>
