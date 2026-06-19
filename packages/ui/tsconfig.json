@@ -1,8 +1,7 @@
 {
-  "extends": "@repo/config/tsconfig.json",
+  "extends": "../config/tsconfig.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "types": ["vitest/globals"]
+    "jsx": "react-jsx"
   },
   "include": ["."]
 }
