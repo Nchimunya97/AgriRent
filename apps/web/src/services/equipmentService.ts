@@ -33,9 +33,15 @@ export function subscribeEquipmentList(
     q = query(q, where('category', '==', filters.category))
   if (filters.province) q = query(q, where('province', '==', filters.province))
 
-  return onSnapshot(q, snap => {
-    cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as EquipmentDoc))
-  })
+  return onSnapshot(
+    q,
+    snap => {
+      cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as EquipmentDoc))
+    },
+    () => {
+      cb([])
+    }
+  )
 }
 
 export function subscribeOwnerEquipment(
@@ -47,9 +53,15 @@ export function subscribeOwnerEquipment(
     where('ownerId', '==', ownerId),
     orderBy('createdAt', 'desc')
   )
-  return onSnapshot(q, snap => {
-    cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as EquipmentDoc))
-  })
+  return onSnapshot(
+    q,
+    snap => {
+      cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as EquipmentDoc))
+    },
+    () => {
+      cb([])
+    }
+  )
 }
 
 export async function addEquipment(

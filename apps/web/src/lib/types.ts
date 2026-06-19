@@ -10,6 +10,9 @@ export interface UserDoc {
   province: string
   district: string
   verified: boolean
+  bio?: string
+  language?: string
+  farmSize?: string
   createdAt: Timestamp
   updatedAt: Timestamp
 }

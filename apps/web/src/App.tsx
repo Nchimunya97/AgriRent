@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { PageLoader } from './components/Spinner'
 import { Landing } from './pages/Landing'
 import { SignIn } from './pages/SignIn'
 import { Onboarding } from './pages/Onboarding'
@@ -16,12 +17,7 @@ import { Profile } from './pages/Profile'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading)
-    return (
-      <div className="min-h-screen bg-agri-canvas flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-agri-green border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
+  if (loading) return <PageLoader />
   if (!user) return <Navigate to="/signin" replace />
   return <>{children}</>
 }

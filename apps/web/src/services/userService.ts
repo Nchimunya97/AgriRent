@@ -1,5 +1,6 @@
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
+import { db, storage } from '../lib/firebase'
 import type { UserDoc } from '../lib/types'
 
 const COL = 'users'
@@ -29,4 +30,11 @@ export async function createUserDoc(uid: string, data: Partial<UserDoc>): Promis
 
 export async function updateUserDoc(uid: string, data: Partial<UserDoc>): Promise<void> {
   await updateDoc(doc(db, COL, uid), { ...data, updatedAt: serverTimestamp() })
+}
+
+export async function uploadProfilePhoto(uid: string, file: File): Promise<string> {
+  const ext = file.name.split('.').pop() || 'jpg'
+  const storageRef = ref(storage, `users/${uid}/avatar.${ext}`)
+  const snapshot = await uploadBytes(storageRef, file)
+  return getDownloadURL(snapshot.ref)
 }

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { subscribeEquipmentList } from '../services/equipmentService'
 import type { EquipmentDoc } from '../lib/types'
+import { UserAvatarMenu, NotificationBell } from '../components/UserAvatarMenu'
 
 const CATEGORIES = [
   'All Equipment',
@@ -32,12 +33,37 @@ function StarIcon() {
 
 export function Search() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Equipment')
   const [sort, setSort] = useState('Newest')
   const [items, setItems] = useState<EquipmentDoc[]>([])
   const [loading, setLoading] = useState(true)
+  const locationState = location.state as { justSignedIn?: boolean; userName?: string } | null
+  const [showWelcome, setShowWelcome] = useState(!!locationState?.justSignedIn)
+  const [bannerLeaving, setBannerLeaving] = useState(false)
+  const [bannerFirstName] = useState((locationState?.userName ?? null)?.split(' ')[0] ?? null)
+
+  useEffect(() => {
+    if (locationState?.justSignedIn) {
+      window.history.replaceState({}, '', location.pathname)
+    }
+  }, [])
+
+  function dismissBanner() {
+    setBannerLeaving(true)
+    setTimeout(() => {
+      setShowWelcome(false)
+      setBannerLeaving(false)
+    }, 260)
+  }
+
+  useEffect(() => {
+    if (!showWelcome) return
+    const t = setTimeout(() => dismissBanner(), 4000)
+    return () => clearTimeout(t)
+  }, [showWelcome])
 
   useEffect(() => {
     setLoading(true)
@@ -65,8 +91,51 @@ export function Search() {
       return 0
     })
 
+  const firstName = bannerFirstName
+
   return (
-    <div className="min-h-screen bg-agri-canvas">
+    <div className="min-h-screen bg-agri-canvas page-enter">
+      {showWelcome && (
+        <div
+          className={`fixed top-5 left-1/2 z-[100] flex items-center gap-3 px-5 py-3 bg-agri-green text-white shadow-2xl rounded-2xl ${bannerLeaving ? 'animate-banner-out' : 'animate-banner-in'}`}
+          style={{ transform: 'translateX(-50%)' }}
+        >
+          <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </div>
+          <p className="font-semibold text-[14px] whitespace-nowrap">
+            Welcome back{firstName ? `, ${firstName}` : ''}!
+          </p>
+          <button
+            onClick={dismissBanner}
+            className="ml-2 text-white/60 hover:text-white transition-colors shrink-0"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
       <header className="h-16 sticky top-0 z-50 bg-white border-b border-agri-card-border flex items-center px-6 gap-4">
         <Link to="/" className="flex items-center gap-2 no-underline shrink-0">
           <div className="w-7 h-7 rounded-lg bg-agri-green flex items-center justify-center">
@@ -115,21 +184,8 @@ export function Search() {
               {user?.province || 'Lusaka'}
             </span>
           </div>
-          {user ? (
-            <button
-              onClick={() => navigate('/profile')}
-              className="w-8 h-8 rounded-full bg-agri-green flex items-center justify-center text-white font-bold text-[13px]"
-            >
-              {(user.name || 'U')[0].toUpperCase()}
-            </button>
-          ) : (
-            <Link
-              to="/signin"
-              className="text-[13px] font-semibold text-agri-green no-underline hover:underline"
-            >
-              Sign In
-            </Link>
-          )}
+          {user && <NotificationBell />}
+          <UserAvatarMenu />
         </div>
       </header>
 
@@ -184,16 +240,25 @@ export function Search() {
                     onClick={() => navigate(`/equipment/${item.id}`)}
                     className="bg-white rounded-2xl border border-agri-card-border overflow-hidden cursor-pointer group hover:shadow-lg transition-shadow"
                   >
-                    <div className="h-[170px] relative" style={{ background: gradient }}>
+                    <div className="h-[170px] relative overflow-hidden">
+                      {item.photos?.[0] ? (
+                        <img
+                          src={item.photos[0]}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full" style={{ background: gradient }} />
+                      )}
                       {item.rating >= 4.8 && (
                         <span className="absolute top-3 left-3 bg-agri-amber text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-badge">
                           Top Rated
                         </span>
                       )}
-                      <span className="absolute top-3 right-3 bg-black/40 text-white text-[11px] px-2 py-1 rounded-badge">
+                      <span className="absolute top-3 right-3 bg-black/40 text-white text-[11px] px-2 py-1 rounded-badge backdrop-blur-sm">
                         {item.district}
                       </span>
-                      <span className="absolute bottom-3 left-3 bg-black/40 text-white text-[11px] px-2 py-1 rounded-badge">
+                      <span className="absolute bottom-3 left-3 bg-black/40 text-white text-[11px] px-2 py-1 rounded-badge backdrop-blur-sm">
                         {item.condition}
                       </span>
                     </div>
@@ -230,7 +295,21 @@ export function Search() {
 
             {filtered.length === 0 && (
               <div className="text-center py-20">
-                <div className="text-[40px] mb-4">🌾</div>
+                <div className="w-14 h-14 rounded-full bg-agri-canvas border-2 border-dashed border-agri-card-border flex items-center justify-center mx-auto mb-4">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9CA3AF"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                </div>
                 <h3 className="font-sora font-bold text-[18px] text-agri-text-primary mb-2">
                   No equipment found
                 </h3>

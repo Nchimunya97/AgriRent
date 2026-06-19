@@ -24,9 +24,15 @@ export function subscribeRenterBookings(
     where('renterId', '==', renterId),
     orderBy('createdAt', 'desc')
   )
-  return onSnapshot(q, snap => {
-    cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookingDoc))
-  })
+  return onSnapshot(
+    q,
+    snap => {
+      cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookingDoc))
+    },
+    () => {
+      cb([])
+    }
+  )
 }
 
 export function subscribeOwnerBookings(
@@ -38,9 +44,15 @@ export function subscribeOwnerBookings(
     where('ownerId', '==', ownerId),
     orderBy('createdAt', 'desc')
   )
-  return onSnapshot(q, snap => {
-    cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookingDoc))
-  })
+  return onSnapshot(
+    q,
+    snap => {
+      cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookingDoc))
+    },
+    () => {
+      cb([])
+    }
+  )
 }
 
 export async function createBooking(

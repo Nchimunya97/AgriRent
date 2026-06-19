@@ -2,12 +2,31 @@ import { useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { type ConfirmationResult } from 'firebase/auth'
 import { useAuth } from '../context/AuthContext'
+import { Spinner } from '../components/Spinner'
+import { auth } from '../lib/firebase'
+import { getUser } from '../services/userService'
 
 type Tab = 'otp' | 'email'
 
+async function navigateByRole(navigate: ReturnType<typeof useNavigate>) {
+  const uid = auth.currentUser?.uid
+  if (uid) {
+    const doc = await getUser(uid)
+    const role = doc?.role
+    const userName = doc?.name || auth.currentUser?.displayName || null
+    if (role === 'owner' || role === 'both') {
+      navigate('/owner/dashboard', { state: { justSignedIn: true, userName } })
+      return
+    }
+    navigate('/search', { state: { justSignedIn: true, userName } })
+    return
+  }
+  navigate('/search', { state: { justSignedIn: true } })
+}
+
 export function SignIn() {
   const navigate = useNavigate()
-  const { signInWithGoogle, sendOtp, verifyOtp } = useAuth()
+  const { signInWithGoogle, signInWithEmail, sendOtp, verifyOtp } = useAuth()
 
   const [tab, setTab] = useState<Tab>('otp')
   const [phone, setPhone] = useState('')
@@ -21,14 +40,14 @@ export function SignIn() {
   const otpRefs = useRef<(HTMLInputElement | null)[]>([])
 
   async function handleSendOtp() {
-    if (!phone || phone.length < 10) {
-      setError('Enter a valid 10-digit phone number')
+    if (!phone || phone.length < 9) {
+      setError('Enter a valid Zambian phone number')
       return
     }
     setLoading(true)
     setError('')
     try {
-      confirmationRef.current = await sendOtp(`+91${phone}`)
+      confirmationRef.current = await sendOtp(`+260${phone}`)
       setOtpSent(true)
     } catch {
       setError('Failed to send OTP. Please try again.')
@@ -48,7 +67,7 @@ export function SignIn() {
     setError('')
     try {
       await verifyOtp(confirmationRef.current, code)
-      navigate('/search')
+      await navigateByRole(navigate)
     } catch {
       setError('Invalid OTP. Please try again.')
     } finally {
@@ -68,12 +87,33 @@ export function SignIn() {
     if (e.key === 'Backspace' && !otp[i] && i > 0) otpRefs.current[i - 1]?.focus()
   }
 
+  async function handleEmailSignIn() {
+    if (!email || !password) {
+      setError('Please enter your email and password.')
+      return
+    }
+    setLoading(true)
+    setError('')
+    try {
+      await signInWithEmail(email, password)
+      await navigateByRole(navigate)
+    } catch {
+      setError('Incorrect email or password. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   async function handleGoogle() {
     setLoading(true)
     setError('')
     try {
-      await signInWithGoogle()
-      navigate('/search')
+      const { isNewUser } = await signInWithGoogle()
+      if (isNewUser) {
+        navigate('/onboarding')
+      } else {
+        await navigateByRole(navigate)
+      }
     } catch {
       setError('Google sign-in failed. Please try again.')
     } finally {
@@ -82,8 +122,7 @@ export function SignIn() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left panel */}
+    <div className="min-h-screen flex page-enter">
       <div
         className="hidden md:flex flex-col justify-between w-[420px] shrink-0 p-10"
         style={{ background: 'linear-gradient(160deg, #0F2418 0%, #1A3328 100%)' }}
@@ -96,14 +135,12 @@ export function SignIn() {
             <span className="font-sora font-bold text-white text-lg">AgriRent</span>
           </Link>
           <h2 className="font-sora font-bold text-white text-[26px] mt-12 mb-8 leading-snug">
-            India's largest farm
-            <br />
-            equipment marketplace
+            Zambia's farm equipment rental marketplace
           </h2>
           <div className="space-y-5">
             {[
-              'Verified equipment owners across 200+ districts',
-              'Secure escrow payments — pay only after pickup',
+              'Verified equipment owners across all provinces',
+              'Secure escrow payments in ZMW',
               'GPS tracking for every active rental',
             ].map(text => (
               <div key={text} className="flex items-start gap-3">
@@ -123,12 +160,28 @@ export function SignIn() {
             ))}
           </div>
         </div>
-        <p className="text-white/30 text-[12px]">© 2026 AgriRent</p>
+        <p className="text-white/30 text-[12px]">© 2026 AgriRent Zambia</p>
       </div>
 
-      {/* Right panel */}
       <div className="flex-1 flex items-center justify-center bg-agri-canvas p-8">
         <div className="w-full max-w-[400px]">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-agri-text-muted hover:text-agri-green text-[13px] font-medium no-underline transition-colors mb-6"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Back to home
+          </Link>
           <h1 className="font-sora font-bold text-[26px] text-agri-text-primary mb-1">
             Welcome back
           </h1>
@@ -136,7 +189,6 @@ export function SignIn() {
             Sign in to your AgriRent account
           </p>
 
-          {/* Tab toggle */}
           <div className="flex bg-white border border-agri-card-border rounded-xl p-1 mb-6">
             {(['otp', 'email'] as Tab[]).map(t => (
               <button
@@ -146,11 +198,7 @@ export function SignIn() {
                   setError('')
                   setOtpSent(false)
                 }}
-                className={`flex-1 py-2 text-[13px] font-semibold rounded-[10px] transition-all ${
-                  tab === t
-                    ? 'bg-agri-green text-white shadow-sm'
-                    : 'text-agri-text-secondary hover:text-agri-text-primary'
-                }`}
+                className={`flex-1 py-2 text-[13px] font-semibold rounded-[10px] transition-all ${tab === t ? 'bg-agri-green text-white shadow-sm' : 'text-agri-text-secondary hover:text-agri-text-primary'}`}
               >
                 {t === 'otp' ? 'Mobile OTP' : 'Email & Password'}
               </button>
@@ -171,13 +219,13 @@ export function SignIn() {
                 </label>
                 <div className="flex border border-agri-muted-border rounded-xl overflow-hidden focus-within:border-agri-green transition-colors">
                   <span className="px-3.5 py-[11px] bg-agri-canvas text-agri-text-secondary text-[14px] font-medium border-r border-agri-muted-border">
-                    +91
+                    +260
                   </span>
                   <input
                     type="tel"
                     value={phone}
-                    onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                    placeholder="Enter 10-digit number"
+                    onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                    placeholder="9-digit number"
                     className="flex-1 px-3.5 py-[11px] bg-white text-[14px] text-agri-text-primary placeholder-agri-text-muted outline-none"
                   />
                 </div>
@@ -185,8 +233,9 @@ export function SignIn() {
               <button
                 onClick={handleSendOtp}
                 disabled={loading}
-                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
               >
+                {loading && <Spinner size="sm" light />}
                 {loading ? 'Sending…' : 'Send OTP'}
               </button>
             </div>
@@ -196,12 +245,12 @@ export function SignIn() {
             <div className="space-y-4">
               <div>
                 <p className="text-[13px] text-agri-text-secondary mb-4">
-                  OTP sent to +91 {phone}.{' '}
+                  OTP sent to +260 {phone}.{' '}
                   <button
                     onClick={() => setOtpSent(false)}
                     className="text-agri-green font-medium hover:underline"
                   >
-                    ← Re-enter number
+                    ← Re-enter
                   </button>
                 </p>
                 <label className="text-[12px] font-semibold text-agri-text-secondary uppercase tracking-wide mb-2 block">
@@ -228,8 +277,9 @@ export function SignIn() {
               <button
                 onClick={handleVerifyOtp}
                 disabled={loading}
-                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
               >
+                {loading && <Spinner size="sm" light />}
                 {loading ? 'Verifying…' : 'Verify & Sign In'}
               </button>
             </div>
@@ -243,9 +293,9 @@ export function SignIn() {
                 </label>
                 <input
                   type="email"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="you@example.com"
                   className="w-full px-3.5 py-[11px] border border-agri-muted-border rounded-xl bg-white text-[14px] text-agri-text-primary placeholder-agri-text-muted focus:border-agri-green focus:outline-none transition-colors"
                 />
               </div>
@@ -260,29 +310,30 @@ export function SignIn() {
                 </div>
                 <input
                   type="password"
+                  placeholder="Your password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Your password"
+                  onKeyDown={e => e.key === 'Enter' && handleEmailSignIn()}
                   className="w-full px-3.5 py-[11px] border border-agri-muted-border rounded-xl bg-white text-[14px] text-agri-text-primary placeholder-agri-text-muted focus:border-agri-green focus:outline-none transition-colors"
                 />
               </div>
               <button
+                onClick={handleEmailSignIn}
                 disabled={loading}
-                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+                className="w-full bg-agri-green hover:bg-[#245234] disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
               >
+                {loading && <Spinner size="sm" light />}
                 {loading ? 'Signing in…' : 'Sign In'}
               </button>
             </div>
           )}
 
-          {/* Divider */}
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-agri-card-border" />
             <span className="text-[12px] text-agri-text-muted">or</span>
             <div className="flex-1 h-px bg-agri-card-border" />
           </div>
 
-          {/* Google SSO */}
           <button
             onClick={handleGoogle}
             disabled={loading}

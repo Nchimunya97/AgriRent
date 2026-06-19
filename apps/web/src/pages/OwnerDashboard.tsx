@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { subscribeOwnerEquipment } from '../services/equipmentService'
 import { subscribeOwnerBookings } from '../services/bookingService'
 import type { EquipmentDoc, BookingDoc } from '../lib/types'
+import { PageLoader } from '../components/Spinner'
 
 type Tab = 'overview' | 'listings' | 'bookings' | 'earnings'
 
@@ -27,15 +28,51 @@ function StatusBadge({ status }: { status: string }) {
 export function OwnerDashboard() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const locationState = location.state as { justSignedIn?: boolean; userName?: string } | null
+  const [showWelcome, setShowWelcome] = useState(!!locationState?.justSignedIn)
+  const [bannerLeaving, setBannerLeaving] = useState(false)
+  const [bannerFirstName] = useState((locationState?.userName ?? null)?.split(' ')[0] ?? null)
   const [tab, setTab] = useState<Tab>('overview')
+
+  useEffect(() => {
+    if (locationState?.justSignedIn) {
+      window.history.replaceState({}, '', location.pathname)
+    }
+  }, [])
+
+  function dismissBanner() {
+    setBannerLeaving(true)
+    setTimeout(() => {
+      setShowWelcome(false)
+      setBannerLeaving(false)
+    }, 260)
+  }
+
+  useEffect(() => {
+    if (!showWelcome) return
+    const t = setTimeout(() => dismissBanner(), 4000)
+    return () => clearTimeout(t)
+  }, [showWelcome])
   const [bookingFilter, setBookingFilter] = useState<'All' | 'active' | 'completed'>('All')
   const [listings, setListings] = useState<EquipmentDoc[]>([])
   const [bookings, setBookings] = useState<BookingDoc[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!user) return
-    const unsubEq = subscribeOwnerEquipment(user.uid, setListings)
-    const unsubBk = subscribeOwnerBookings(user.uid, setBookings)
+    let eqReady = false,
+      bkReady = false
+    const unsubEq = subscribeOwnerEquipment(user.uid, data => {
+      setListings(data)
+      eqReady = true
+      if (eqReady && bkReady) setLoading(false)
+    })
+    const unsubBk = subscribeOwnerBookings(user.uid, data => {
+      setBookings(data)
+      bkReady = true
+      if (eqReady && bkReady) setLoading(false)
+    })
     return () => {
       unsubEq()
       unsubBk()
@@ -130,8 +167,53 @@ export function OwnerDashboard() {
     )
   }
 
+  if (loading) return <PageLoader />
+
+  const firstName = bannerFirstName
+
   return (
     <div className="min-h-screen flex">
+      {showWelcome && (
+        <div
+          className={`fixed top-5 left-1/2 z-[100] flex items-center gap-3 px-5 py-3 bg-agri-green text-white shadow-2xl rounded-2xl ${bannerLeaving ? 'animate-banner-out' : 'animate-banner-in'}`}
+          style={{ transform: 'translateX(-50%)' }}
+        >
+          <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </div>
+          <p className="font-semibold text-[14px] whitespace-nowrap">
+            Welcome back{firstName ? `, ${firstName}` : ''}!
+          </p>
+          <button
+            onClick={dismissBanner}
+            className="ml-2 text-white/60 hover:text-white transition-colors shrink-0"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
       <aside
         className="w-[240px] shrink-0 flex flex-col sticky top-0 h-screen overflow-y-auto"
         style={{ background: '#1A3328' }}
@@ -144,8 +226,27 @@ export function OwnerDashboard() {
             <span className="font-sora font-bold text-white">AgriRent</span>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-agri-green flex items-center justify-center text-white font-sora font-bold">
-              {(user?.name || 'U')[0].toUpperCase()}
+            <div className="w-10 h-10 rounded-full bg-agri-green flex items-center justify-center text-white font-sora font-bold text-[14px] overflow-hidden shrink-0">
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.name ?? ''}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (() => {
+                  const n = user?.name ?? ''
+                  if (!n) return '?'
+                  return n
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(p => p[0])
+                    .join('')
+                    .toUpperCase()
+                })()
+              )}
             </div>
             <div>
               <p className="font-semibold text-white text-[14px] leading-tight">
