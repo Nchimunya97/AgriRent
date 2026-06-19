@@ -64,6 +64,8 @@ export function Profile() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [photoUploading, setPhotoUploading] = useState(false)
+  const [upgradingRole, setUpgradingRole] = useState(false)
+  const [roleUpgraded, setRoleUpgraded] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [name, setName] = useState('')
@@ -136,6 +138,20 @@ export function Profile() {
     } finally {
       setPhotoUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  async function handleBecomeOwner() {
+    if (!user) return
+    setUpgradingRole(true)
+    try {
+      await updateUserDoc(user.uid, { role: 'both' })
+      await refreshUserDoc()
+      setRoleUpgraded(true)
+    } catch {
+      // silent — user can retry
+    } finally {
+      setUpgradingRole(false)
     }
   }
 
@@ -269,6 +285,75 @@ export function Profile() {
             </span>
           </div>
         </div>
+
+        {user.role === 'renter' && !roleUpgraded && (
+          <div className="mb-5 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-center gap-4">
+            <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#D97706"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2" />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-semibold text-amber-800">
+                Have equipment to rent out?
+              </p>
+              <p className="text-[12px] text-amber-700 mt-0.5">
+                Upgrade your account to list your equipment and earn income.
+              </p>
+            </div>
+            <button
+              onClick={handleBecomeOwner}
+              disabled={upgradingRole}
+              className="shrink-0 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white text-[13px] font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
+            >
+              {upgradingRole && <Spinner size="sm" light />}
+              {upgradingRole ? 'Upgrading…' : 'Become an Owner'}
+            </button>
+          </div>
+        )}
+
+        {(user.role === 'owner' || user.role === 'both' || roleUpgraded) && (
+          <div className="mb-5 bg-agri-soft-green/30 border border-agri-green/30 rounded-2xl px-5 py-4 flex items-center gap-4">
+            <div className="w-10 h-10 rounded-full bg-agri-soft-green flex items-center justify-center shrink-0">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#2d6a4f"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-semibold text-agri-green">
+                {roleUpgraded ? "You're now an equipment owner!" : 'Equipment Owner Account'}
+              </p>
+              <p className="text-[12px] text-agri-text-secondary mt-0.5">
+                You can list equipment and manage bookings from the Owner Dashboard.
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('/owner/dashboard')}
+              className="shrink-0 bg-agri-green hover:bg-[#245234] text-white text-[13px] font-semibold px-4 py-2 rounded-xl transition-colors"
+            >
+              Go to Dashboard
+            </button>
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl border border-agri-card-border overflow-hidden">
           <div className="flex bg-agri-canvas border-b border-agri-card-border p-1.5 gap-1">

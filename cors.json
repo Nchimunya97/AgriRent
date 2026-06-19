@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://agrirent-project.web.app", "http://localhost:5173"],
+    "method": ["GET", "POST", "PUT", "DELETE", "HEAD"],
+    "responseHeader": ["Content-Type", "Authorization"],
+    "maxAgeSeconds": 3600
+  }
+]

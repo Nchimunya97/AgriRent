@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   addDoc,
+  getDoc,
   updateDoc,
   query,
   where,
@@ -68,4 +69,26 @@ export async function createBooking(
 
 export async function updateBookingStatus(id: string, status: BookingDoc['status']): Promise<void> {
   await updateDoc(doc(db, COL, id), { status, updatedAt: serverTimestamp() })
+}
+
+export function subscribeEquipmentBookings(
+  equipmentId: string,
+  cb: (items: BookingDoc[]) => void
+): Unsubscribe {
+  const q = query(
+    collection(db, COL),
+    where('equipmentId', '==', equipmentId),
+    where('status', 'in', ['pending', 'confirmed', 'active'])
+  )
+  return onSnapshot(
+    q,
+    snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }) as BookingDoc)),
+    () => cb([])
+  )
+}
+
+export async function getBooking(id: string): Promise<BookingDoc | null> {
+  const snap = await getDoc(doc(db, COL, id))
+  if (!snap.exists()) return null
+  return { id: snap.id, ...snap.data() } as BookingDoc
 }

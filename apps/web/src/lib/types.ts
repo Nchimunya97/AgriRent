@@ -81,6 +81,36 @@ export interface MessageDoc {
   read: boolean
 }
 
+export interface ReviewDoc {
+  id: string
+  equipmentId: string
+  equipmentName: string
+  bookingId: string
+  reviewerId: string
+  reviewerName: string
+  ownerId: string
+  rating: number
+  comment: string
+  createdAt: Timestamp
+}
+
+export interface NotificationDoc {
+  id: string
+  userId: string
+  type:
+    | 'booking_request'
+    | 'booking_confirmed'
+    | 'booking_declined'
+    | 'booking_completed'
+    | 'message'
+    | 'system'
+  title: string
+  body: string
+  link?: string
+  read: boolean
+  createdAt: Timestamp
+}
+
 export interface ConversationDoc {
   id: string
   participants: string[]

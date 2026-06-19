@@ -2,7 +2,10 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getEquipment } from '../services/equipmentService'
-import { createBooking } from '../services/bookingService'
+import { createBooking, subscribeEquipmentBookings } from '../services/bookingService'
+import { createNotification } from '../services/notificationService'
+import { subscribeEquipmentReviews } from '../services/reviewService'
+import type { ReviewDoc } from '../lib/types'
 import type { EquipmentDoc } from '../lib/types'
 import { Timestamp } from 'firebase/firestore'
 
@@ -44,6 +47,134 @@ function CostRow({
       >
         {value < 0 ? '-' : ''}K{Math.abs(value).toLocaleString()}
       </span>
+    </div>
+  )
+}
+
+function AvailabilityCalendar({
+  bookedRanges,
+  month,
+  onPrev,
+  onNext,
+}: {
+  bookedRanges: { start: Date; end: Date }[]
+  month: Date
+  onPrev: () => void
+  onNext: () => void
+}) {
+  const year = month.getFullYear()
+  const mon = month.getMonth()
+  const firstDay = new Date(year, mon, 1).getDay()
+  const daysInMonth = new Date(year, mon + 1, 0).getDate()
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  function isBooked(day: number) {
+    const d = new Date(year, mon, day)
+    d.setHours(0, 0, 0, 0)
+    return bookedRanges.some(r => {
+      const start = new Date(r.start)
+      start.setHours(0, 0, 0, 0)
+      const end = new Date(r.end)
+      end.setHours(0, 0, 0, 0)
+      return d >= start && d <= end
+    })
+  }
+
+  function isPast(day: number) {
+    const d = new Date(year, mon, day)
+    d.setHours(0, 0, 0, 0)
+    return d < today
+  }
+
+  const cells = [
+    ...Array(firstDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ]
+
+  const monthName = month.toLocaleDateString('en-ZM', { month: 'long', year: 'numeric' })
+  const hasBooked = Array.from({ length: daysInMonth }, (_, i) => i + 1).some(d => isBooked(d))
+
+  return (
+    <div className="bg-white rounded-2xl border border-agri-card-border p-5">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="font-sora font-bold text-[14px] text-agri-text-primary">Availability</h3>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onPrev}
+            className="w-7 h-7 rounded-lg hover:bg-agri-canvas flex items-center justify-center transition-colors"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <span className="text-[12px] font-semibold text-agri-text-secondary w-[120px] text-center">
+            {monthName}
+          </span>
+          <button
+            onClick={onNext}
+            className="w-7 h-7 rounded-lg hover:bg-agri-canvas flex items-center justify-center transition-colors"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div className="grid grid-cols-7 gap-0.5 mb-1">
+        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
+          <div key={d} className="text-center text-[10px] font-semibold text-agri-text-muted py-1">
+            {d}
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-0.5">
+        {cells.map((day, i) => (
+          <div
+            key={i}
+            className={`aspect-square flex items-center justify-center rounded-lg text-[12px] font-medium ${
+              day === null
+                ? ''
+                : isPast(day)
+                  ? 'text-agri-card-border'
+                  : isBooked(day)
+                    ? 'bg-red-100 text-red-400 line-through'
+                    : 'bg-agri-soft-green/50 text-agri-green'
+            }`}
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-agri-card-border">
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded bg-agri-soft-green/50" />
+          <span className="text-[11px] text-agri-text-muted">Available</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded bg-red-100" />
+          <span className="text-[11px] text-agri-text-muted">Booked</span>
+        </div>
+      </div>
+      {!hasBooked && (
+        <p className="text-[12px] text-agri-success font-medium mt-2">
+          All dates available this month
+        </p>
+      )}
     </div>
   )
 }
@@ -104,6 +235,14 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
       })
       setBookingId(id)
       setStep(2)
+      await createNotification({
+        userId: equipment.ownerId,
+        type: 'booking_request',
+        title: 'New Booking Request',
+        body: `${user.name || 'A renter'} wants to rent ${equipment.name} for ${durationDays} day${durationDays > 1 ? 's' : ''}.`,
+        link: '/owner/dashboard',
+        read: false,
+      })
     } finally {
       setSubmitting(false)
     }
@@ -350,6 +489,13 @@ export function EquipmentDetail() {
   const navigate = useNavigate()
   const [equipment, setEquipment] = useState<EquipmentDoc | null>(null)
   const [loading, setLoading] = useState(true)
+  const [reviews, setReviews] = useState<ReviewDoc[]>([])
+  const [bookedRanges, setBookedRanges] = useState<{ start: Date; end: Date }[]>([])
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const d = new Date()
+    d.setDate(1)
+    return d
+  })
 
   useEffect(() => {
     if (!id) return
@@ -357,6 +503,19 @@ export function EquipmentDetail() {
       setEquipment(data)
       setLoading(false)
     })
+    const unsubReviews = subscribeEquipmentReviews(id, setReviews)
+    const unsubBookings = subscribeEquipmentBookings(id, bks => {
+      setBookedRanges(
+        bks.map(b => ({
+          start: typeof b.startDate?.toDate === 'function' ? b.startDate.toDate() : new Date(),
+          end: typeof b.endDate?.toDate === 'function' ? b.endDate.toDate() : new Date(),
+        }))
+      )
+    })
+    return () => {
+      unsubReviews()
+      unsubBookings()
+    }
   }, [id])
 
   if (loading)
@@ -497,6 +656,53 @@ export function EquipmentDetail() {
             </div>
           )}
 
+          {/* Location */}
+          <div className="bg-white rounded-2xl border border-agri-card-border overflow-hidden mb-5">
+            <div className="px-5 py-4 border-b border-agri-card-border flex items-center justify-between">
+              <h3 className="font-sora font-bold text-[14px] text-agri-text-primary">Location</h3>
+              <span className="text-[13px] text-agri-text-secondary">
+                {equipment.district}, {equipment.province}
+              </span>
+            </div>
+            <div className="h-[180px] bg-agri-canvas relative overflow-hidden">
+              <iframe
+                title="Equipment location"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=25.0,-18.0,34.0,-8.0&layer=mapnik&marker=-13.1339,28.3286`}
+                className="w-full h-full border-0 opacity-80"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 pointer-events-none" />
+            </div>
+            <div className="px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#2D5C40"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span className="text-[13px] text-agri-text-secondary font-medium">
+                  {equipment.district}, {equipment.province} Province
+                </span>
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/${encodeURIComponent(equipment.district + ', ' + equipment.province + ', Zambia')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[12px] font-semibold text-agri-green hover:underline"
+              >
+                Get Directions →
+              </a>
+            </div>
+          </div>
+
           <div className="bg-white rounded-2xl border border-agri-card-border p-5 flex items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-agri-green flex items-center justify-center text-white font-sora font-bold text-[16px] shrink-0">
               {equipment.ownerName[0]}
@@ -521,9 +727,87 @@ export function EquipmentDetail() {
               Message
             </Link>
           </div>
+
+          {/* Reviews */}
+          <div className="bg-white rounded-2xl border border-agri-card-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-agri-card-border flex items-center justify-between">
+              <h3 className="font-sora font-bold text-[15px] text-agri-text-primary">
+                Reviews ({equipment.reviewCount})
+              </h3>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map(s => (
+                  <svg
+                    key={s}
+                    width="13"
+                    height="13"
+                    viewBox="0 0 12 12"
+                    fill={s <= Math.round(equipment.rating) ? '#D4810A' : '#E5E0D5'}
+                  >
+                    <path d="M6 1l1.4 2.9 3.1.4-2.3 2.2.6 3.1L6 8.1 3.2 9.6l.6-3.1L1.5 4.3l3.1-.4L6 1z" />
+                  </svg>
+                ))}
+                <span className="text-[13px] font-semibold text-agri-text-primary ml-1">
+                  {equipment.rating.toFixed(1)}
+                </span>
+              </div>
+            </div>
+            {reviews.length === 0 ? (
+              <div className="px-5 py-8 text-center text-[13px] text-agri-text-muted">
+                No reviews yet — be the first to rent and review!
+              </div>
+            ) : (
+              <div className="divide-y divide-agri-card-border">
+                {reviews.map(r => (
+                  <div key={r.id} className="px-5 py-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-semibold text-[13px] text-agri-text-primary">
+                        {r.reviewerName}
+                      </span>
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map(s => (
+                          <svg
+                            key={s}
+                            width="11"
+                            height="11"
+                            viewBox="0 0 12 12"
+                            fill={s <= r.rating ? '#D4810A' : '#E5E0D5'}
+                          >
+                            <path d="M6 1l1.4 2.9 3.1.4-2.3 2.2.6 3.1L6 8.1 3.2 9.6l.6-3.1L1.5 4.3l3.1-.4L6 1z" />
+                          </svg>
+                        ))}
+                      </div>
+                    </div>
+                    {r.comment && (
+                      <p className="text-[13px] text-agri-text-secondary leading-snug">
+                        {r.comment}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="lg:sticky lg:top-[82px] self-start">
+        <div className="lg:sticky lg:top-[82px] self-start space-y-5">
+          <AvailabilityCalendar
+            bookedRanges={bookedRanges}
+            month={calendarMonth}
+            onPrev={() =>
+              setCalendarMonth(m => {
+                const d = new Date(m)
+                d.setMonth(d.getMonth() - 1)
+                return d
+              })
+            }
+            onNext={() =>
+              setCalendarMonth(m => {
+                const d = new Date(m)
+                d.setMonth(d.getMonth() + 1)
+                return d
+              })
+            }
+          />
           <BookingCalculator equipment={equipment} />
         </div>
       </div>
