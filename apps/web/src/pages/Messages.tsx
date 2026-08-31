@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   subscribeConversations,
@@ -38,8 +38,9 @@ function avatarColor(id: string): string {
 export function Messages() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
   const [conversations, setConversations] = useState<ConversationDoc[]>([])
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeId, setActiveId] = useState<string | null>(() => searchParams.get('conv'))
   const [messages, setMessages] = useState<MessageDoc[]>([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)

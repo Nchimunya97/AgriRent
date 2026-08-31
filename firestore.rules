@@ -11,29 +11,40 @@ service cloud.firestore {
       return isAuth() && request.auth.uid == uid;
     }
 
-    // Users: read own doc, write own doc
-    match /users/{uid} {
-      allow read: if isAuth();
-      allow create, update: if isOwner(uid);
+    // Admin: role is a plain field on the caller's own user doc (no custom claims —
+    // there's no backend on the free plan to set them). Bootstrap the first admin by
+    // hand-editing users/{uid}.role in the Firebase console.
+    function isAdmin() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Equipment: anyone can read available listings, only owner can write
+    // Users: read own doc, write own doc; admin can update any user doc (verification, role)
+    match /users/{uid} {
+      allow read: if isAuth();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+    }
+
+    // Equipment: anyone can read available listings; owner or admin can write
     match /equipment/{equipmentId} {
       allow read: if true;
       allow create: if isAuth() && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if isAuth() && resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isAuth() && (resource.data.ownerId == request.auth.uid || isAdmin());
     }
 
-    // Bookings: renter or owner of the booking can read; renter creates; owner updates status
+    // Bookings: renter, owner, or admin can read; renter creates; renter/owner/admin update status
     match /bookings/{bookingId} {
       allow read: if isAuth() && (
         request.auth.uid == resource.data.renterId ||
-        request.auth.uid == resource.data.ownerId
+        request.auth.uid == resource.data.ownerId ||
+        isAdmin()
       );
       allow create: if isAuth() && request.resource.data.renterId == request.auth.uid;
       allow update: if isAuth() && (
         request.auth.uid == resource.data.renterId ||
-        request.auth.uid == resource.data.ownerId
+        request.auth.uid == resource.data.ownerId ||
+        isAdmin()
       );
     }
 

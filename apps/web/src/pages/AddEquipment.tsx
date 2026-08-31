@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { addEquipment } from '../services/equipmentService'
+import { newEquipmentId, addEquipmentWithId, uploadEquipmentPhoto } from '../services/equipmentService'
+import { compressImage } from '../lib/image'
 
 type Step = 1 | 2 | 3 | 4
 
@@ -64,6 +65,24 @@ export function AddEquipment() {
   const [dailyRate, setDailyRate] = useState('')
   const [deposit, setDeposit] = useState('')
   const [loading, setLoading] = useState(false)
+  const [photoFiles, setPhotoFiles] = useState<(File | null)[]>([null, null, null, null])
+  const [photoPreviews, setPhotoPreviews] = useState<(string | null)[]>([null, null, null, null])
+  const [uploadStatus, setUploadStatus] = useState('')
+
+  function handlePhotoSelect(index: number, file: File | undefined) {
+    if (!file) return
+    setPhotoFiles(prev => {
+      const next = [...prev]
+      next[index] = file
+      return next
+    })
+    setPhotoPreviews(prev => {
+      const next = [...prev]
+      if (next[index]) URL.revokeObjectURL(next[index] as string)
+      next[index] = URL.createObjectURL(file)
+      return next
+    })
+  }
 
   const suggested =
     category === 'Tractors'
@@ -79,8 +98,22 @@ export function AddEquipment() {
     }
     setLoading(true)
     try {
+      const equipmentId = newEquipmentId()
+      const photos: string[] = []
+      const selectedFiles = photoFiles
+        .map((file, index) => ({ file, index }))
+        .filter((entry): entry is { file: File; index: number } => entry.file !== null)
+
+      for (const [i, { file, index }] of selectedFiles.entries()) {
+        setUploadStatus(`Uploading photo ${i + 1} of ${selectedFiles.length}…`)
+        const compressed = await compressImage(file)
+        const url = await uploadEquipmentPhoto(equipmentId, index, compressed)
+        photos.push(url)
+      }
+      setUploadStatus('')
+
       const gradientIndex = CATEGORIES.indexOf(category) % GRADIENTS.length
-      await addEquipment({
+      await addEquipmentWithId(equipmentId, {
         ownerId: user.uid,
         ownerName: user.name || 'Equipment Owner',
         ownerRating: 0,
@@ -102,7 +135,7 @@ export function AddEquipment() {
         surgeRate: 0,
         province,
         district,
-        photos: [],
+        photos,
         gradient: GRADIENTS[gradientIndex],
         available: true,
         rating: 0,
@@ -111,6 +144,7 @@ export function AddEquipment() {
       navigate('/owner/dashboard')
     } finally {
       setLoading(false)
+      setUploadStatus('')
     }
   }
 
@@ -422,44 +456,75 @@ export function AddEquipment() {
               <h2 className="font-sora font-bold text-[17px] text-agri-text-primary mb-4">
                 Photos & Documents
               </h2>
-              <div className="grid grid-cols-4 gap-3 mb-6">
-                <label className="aspect-square rounded-xl border-2 border-dashed border-agri-green cursor-pointer flex flex-col items-center justify-center gap-1 hover:bg-agri-soft-green/20 transition-colors">
-                  <input type="file" accept="image/*" className="hidden" />
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#2D5C40"
-                    strokeWidth="2"
-                  >
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                    <polyline points="17 8 12 3 7 8" />
-                    <line x1="12" y1="3" x2="12" y2="15" />
-                  </svg>
-                  <span className="text-[10px] text-agri-green font-semibold">Main</span>
+              <div className="grid grid-cols-4 gap-3 mb-2">
+                <label
+                  className="aspect-square rounded-xl border-2 border-dashed border-agri-green cursor-pointer flex flex-col items-center justify-center gap-1 hover:bg-agri-soft-green/20 transition-colors overflow-hidden relative"
+                  style={
+                    photoPreviews[0]
+                      ? { backgroundImage: `url(${photoPreviews[0]})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                      : undefined
+                  }
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={e => handlePhotoSelect(0, e.target.files?.[0])}
+                  />
+                  {!photoPreviews[0] && (
+                    <>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#2D5C40"
+                        strokeWidth="2"
+                      >
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                      <span className="text-[10px] text-agri-green font-semibold">Main</span>
+                    </>
+                  )}
                 </label>
-                {[2, 3, 4].map(i => (
+                {[1, 2, 3].map(i => (
                   <label
                     key={i}
-                    className="aspect-square rounded-xl border-2 border-dashed border-agri-card-border cursor-pointer flex items-center justify-center hover:border-agri-green/40 transition-colors"
+                    className="aspect-square rounded-xl border-2 border-dashed border-agri-card-border cursor-pointer flex items-center justify-center hover:border-agri-green/40 transition-colors overflow-hidden"
+                    style={
+                      photoPreviews[i]
+                        ? { backgroundImage: `url(${photoPreviews[i]})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                        : undefined
+                    }
                   >
-                    <input type="file" accept="image/*" className="hidden" />
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#8A9E92"
-                      strokeWidth="2"
-                    >
-                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={e => handlePhotoSelect(i, e.target.files?.[0])}
+                    />
+                    {!photoPreviews[i] && (
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#8A9E92"
+                        strokeWidth="2"
+                      >
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    )}
                   </label>
                 ))}
               </div>
+              <p className="text-[11px] text-agri-text-muted mb-6">
+                Add up to 4 photos. The first one is used as the main listing image.
+              </p>
               <div className="space-y-3">
                 {[
                   ['Ownership Certificate', true],
@@ -501,7 +566,11 @@ export function AddEquipment() {
             disabled={loading}
             className={`flex-1 py-3 font-semibold rounded-xl transition-colors disabled:opacity-50 ${step === 4 ? 'bg-agri-amber hover:bg-[#B8700A] text-white' : 'bg-agri-green hover:bg-[#245234] text-white'}`}
           >
-            {loading ? 'Submitting…' : step === 4 ? 'Submit for Review →' : 'Continue'}
+            {loading
+              ? uploadStatus || 'Submitting…'
+              : step === 4
+                ? 'Submit for Review →'
+                : 'Continue'}
           </button>
         </div>
       </div>

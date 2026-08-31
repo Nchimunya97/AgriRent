@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   query,
@@ -12,10 +13,16 @@ import {
   serverTimestamp,
   Unsubscribe,
 } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
+import { db, storage } from '../lib/firebase'
 import type { EquipmentDoc } from '../lib/types'
 
 const COL = 'equipment'
+
+/** Pre-generates a Firestore doc id so photos can be uploaded to `equipment/{id}/...` before the doc exists. */
+export function newEquipmentId(): string {
+  return doc(collection(db, COL)).id
+}
 
 export async function getEquipment(id: string): Promise<EquipmentDoc | null> {
   const snap = await getDoc(doc(db, COL, id))
@@ -67,12 +74,34 @@ export function subscribeOwnerEquipment(
 export async function addEquipment(
   data: Omit<EquipmentDoc, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<string> {
-  const ref = await addDoc(collection(db, COL), {
+  const docRef = await addDoc(collection(db, COL), {
     ...data,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   })
-  return ref.id
+  return docRef.id
+}
+
+/** Creates the equipment doc at a pre-generated id (see newEquipmentId). */
+export async function addEquipmentWithId(
+  id: string,
+  data: Omit<EquipmentDoc, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<void> {
+  await setDoc(doc(db, COL, id), {
+    ...data,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}
+
+export async function uploadEquipmentPhoto(
+  equipmentId: string,
+  index: number,
+  file: File
+): Promise<string> {
+  const storageRef = ref(storage, `equipment/${equipmentId}/${index}.jpg`)
+  const snapshot = await uploadBytes(storageRef, file)
+  return getDownloadURL(snapshot.ref)
 }
 
 export async function updateEquipment(id: string, data: Partial<EquipmentDoc>): Promise<void> {

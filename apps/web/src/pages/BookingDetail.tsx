@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getBooking } from '../services/bookingService'
+import { getOrCreateConversation } from '../services/messageService'
 import type { BookingDoc } from '../lib/types'
 import { PageLoader } from '../components/Spinner'
 
@@ -72,6 +73,7 @@ export function BookingDetail() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [checks, setChecks] = useState(CHECKS.map((_, i) => i < 3))
+  const [messaging, setMessaging] = useState(false)
 
   useEffect(() => {
     if (!id) {
@@ -112,6 +114,24 @@ export function BookingDetail() {
   const otherPartyName = isOwner ? booking.renterName : booking.ownerName
   const commission = Math.round(booking.totalAmount * 0.14)
   const net = booking.totalAmount - commission
+
+  async function handleMessage() {
+    if (!user || !booking) return
+    setMessaging(true)
+    try {
+      const convId = await getOrCreateConversation(
+        { uid: user.uid, name: user.name || 'User' },
+        isOwner
+          ? { uid: booking.renterId, name: booking.renterName }
+          : { uid: booking.ownerId, name: booking.ownerName },
+        booking.equipmentId,
+        booking.equipmentName
+      )
+      navigate(`/messages?conv=${convId}`)
+    } finally {
+      setMessaging(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-agri-canvas">
@@ -362,10 +382,11 @@ export function BookingDetail() {
               </div>
             </div>
             <button
-              onClick={() => navigate('/messages')}
-              className="w-full bg-agri-soft-green text-agri-green font-semibold text-[13px] py-2.5 rounded-xl hover:bg-agri-soft-green/80 transition-colors"
+              onClick={handleMessage}
+              disabled={messaging}
+              className="w-full bg-agri-soft-green text-agri-green font-semibold text-[13px] py-2.5 rounded-xl hover:bg-agri-soft-green/80 transition-colors disabled:opacity-50"
             >
-              Send Message
+              {messaging ? 'Opening…' : 'Send Message'}
             </button>
           </div>
 

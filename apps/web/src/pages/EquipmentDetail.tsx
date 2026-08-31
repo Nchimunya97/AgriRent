@@ -5,6 +5,7 @@ import { getEquipment } from '../services/equipmentService'
 import { createBooking, subscribeEquipmentBookings } from '../services/bookingService'
 import { createNotification } from '../services/notificationService'
 import { subscribeEquipmentReviews } from '../services/reviewService'
+import { getOrCreateConversation } from '../services/messageService'
 import type { ReviewDoc } from '../lib/types'
 import type { EquipmentDoc } from '../lib/types'
 import { Timestamp } from 'firebase/firestore'
@@ -13,6 +14,14 @@ type DurationUnit = 'day' | 'week'
 type BookingStep = 0 | 1 | 2
 
 const DURATION_MAX: Record<DurationUnit, number> = { day: 30, week: 8 }
+
+function toDateInputValue(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function rangesOverlap(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
+  return aStart < bEnd && bStart < aEnd
+}
 
 function StarIcon({ filled = true }: { filled?: boolean }) {
   return (
@@ -179,12 +188,19 @@ function AvailabilityCalendar({
   )
 }
 
-function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
+function BookingCalculator({
+  equipment,
+  bookedRanges,
+}: {
+  equipment: EquipmentDoc
+  bookedRanges: { start: Date; end: Date }[]
+}) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [step, setStep] = useState<BookingStep>(0)
   const [unit, setUnit] = useState<DurationUnit>('day')
   const [duration, setDuration] = useState(3)
+  const [startDate, setStartDate] = useState(() => toDateInputValue(new Date()))
   const [distanceKm, setDistanceKm] = useState(20)
   const [operator, setOperator] = useState(false)
   const [damageWaiver, setDamageWaiver] = useState(false)
@@ -193,6 +209,9 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
   const [submitting, setSubmitting] = useState(false)
 
   const durationDays = unit === 'day' ? duration : duration * 7
+  const rangeStart = new Date(`${startDate}T00:00:00`)
+  const rangeEnd = new Date(rangeStart.getTime() + durationDays * 86400000)
+  const hasConflict = bookedRanges.some(r => rangesOverlap(rangeStart, rangeEnd, r.start, r.end))
   const baseTotal = equipment.pricePerDay * Math.max(durationDays, 1)
   const transportFee = distanceKm * 2
   const insurance = baseTotal * 0.03
@@ -211,10 +230,9 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
       navigate('/signin')
       return
     }
+    if (hasConflict) return
     setSubmitting(true)
     try {
-      const now = new Date()
-      const end = new Date(now.getTime() + durationDays * 86400000)
       const id = await createBooking({
         equipmentId: equipment.id,
         equipmentName: equipment.name,
@@ -225,8 +243,8 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
         ownerName: equipment.ownerName,
         province: equipment.province,
         district: equipment.district,
-        startDate: Timestamp.fromDate(now),
-        endDate: Timestamp.fromDate(end),
+        startDate: Timestamp.fromDate(rangeStart),
+        endDate: Timestamp.fromDate(rangeEnd),
         days: durationDays,
         pricePerDay: equipment.pricePerDay,
         totalAmount: grandTotal,
@@ -300,6 +318,10 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
         <div className="space-y-2 mb-4">
           {[
             ['Equipment', equipment.name],
+            [
+              'Dates',
+              `${rangeStart.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })} – ${rangeEnd.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })}`,
+            ],
             ['Duration', `${duration} ${unit}${duration > 1 ? 's' : ''}`],
             ['Transport', `${distanceKm} km`],
             [
@@ -378,6 +400,19 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
 
       <div className="mb-4">
         <div className="flex justify-between text-[12px] text-agri-text-muted mb-2">
+          <span>Start Date</span>
+        </div>
+        <input
+          type="date"
+          value={startDate}
+          min={toDateInputValue(new Date())}
+          onChange={e => setStartDate(e.target.value)}
+          className="w-full px-3.5 py-[9px] border border-agri-muted-border rounded-xl bg-white text-[13px] text-agri-text-primary focus:border-agri-green focus:outline-none"
+        />
+      </div>
+
+      <div className="mb-4">
+        <div className="flex justify-between text-[12px] text-agri-text-muted mb-2">
           <span>Duration</span>
           <span className="font-semibold text-agri-text-primary">
             {duration} {unit}
@@ -392,6 +427,16 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
           onChange={e => setDuration(Number(e.target.value))}
           className="w-full"
         />
+        <p className="text-[11px] text-agri-text-muted mt-1.5">
+          {rangeStart.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })} –{' '}
+          {rangeEnd.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })}
+        </p>
+        {hasConflict && (
+          <p className="text-[11px] text-agri-error font-medium mt-1.5">
+            Equipment is already booked for part of this date range. Pick another start date or
+            shorter duration.
+          </p>
+        )}
       </div>
 
       <div className="mb-4">
@@ -476,9 +521,10 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
 
       <button
         onClick={() => (user ? setStep(1) : navigate('/signin'))}
-        className="w-full bg-agri-green hover:bg-[#245234] text-white font-semibold py-3.5 rounded-xl transition-colors"
+        disabled={hasConflict}
+        className="w-full bg-agri-green hover:bg-[#245234] text-white font-semibold py-3.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Book Now — K{grandTotal.toLocaleString()}
+        {hasConflict ? 'Unavailable for these dates' : `Book Now — K${grandTotal.toLocaleString()}`}
       </button>
     </div>
   )
@@ -487,10 +533,12 @@ function BookingCalculator({ equipment }: { equipment: EquipmentDoc }) {
 export function EquipmentDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [equipment, setEquipment] = useState<EquipmentDoc | null>(null)
   const [loading, setLoading] = useState(true)
   const [reviews, setReviews] = useState<ReviewDoc[]>([])
   const [bookedRanges, setBookedRanges] = useState<{ start: Date; end: Date }[]>([])
+  const [messaging, setMessaging] = useState(false)
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const d = new Date()
     d.setDate(1)
@@ -539,6 +587,26 @@ export function EquipmentDetail() {
         </button>
       </div>
     )
+
+  async function handleMessageOwner() {
+    if (!user) {
+      navigate('/signin')
+      return
+    }
+    if (!equipment || user.uid === equipment.ownerId) return
+    setMessaging(true)
+    try {
+      const convId = await getOrCreateConversation(
+        { uid: user.uid, name: user.name || 'Farmer' },
+        { uid: equipment.ownerId, name: equipment.ownerName },
+        equipment.id,
+        equipment.name
+      )
+      navigate(`/messages?conv=${convId}`)
+    } finally {
+      setMessaging(false)
+    }
+  }
 
   const stars = Math.round(equipment.rating)
   const gradient = equipment.gradient || 'linear-gradient(135deg, #122A1C, #2D6B45)'
@@ -720,12 +788,15 @@ export function EquipmentDetail() {
                 Member since {equipment.ownerSince} · ⭐ {equipment.ownerRating}
               </p>
             </div>
-            <Link
-              to="/messages"
-              className="border border-agri-green text-agri-green font-semibold text-[13px] px-4 py-2 rounded-xl hover:bg-agri-soft-green transition-colors no-underline"
-            >
-              Message
-            </Link>
+            {user?.uid !== equipment.ownerId && (
+              <button
+                onClick={handleMessageOwner}
+                disabled={messaging}
+                className="border border-agri-green text-agri-green font-semibold text-[13px] px-4 py-2 rounded-xl hover:bg-agri-soft-green transition-colors disabled:opacity-50"
+              >
+                {messaging ? 'Opening…' : 'Message'}
+              </button>
+            )}
           </div>
 
           {/* Reviews */}
@@ -808,7 +879,7 @@ export function EquipmentDetail() {
               })
             }
           />
-          <BookingCalculator equipment={equipment} />
+          <BookingCalculator equipment={equipment} bookedRanges={bookedRanges} />
         </div>
       </div>
     </div>

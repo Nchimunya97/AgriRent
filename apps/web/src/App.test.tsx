@@ -1,60 +1,40 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen } from '@testing-library/react'
 import { App } from './App'
+import { subscribeEquipmentList } from './services/equipmentService'
+
+vi.mock('./services/equipmentService', () => ({
+  subscribeEquipmentList: vi.fn(),
+}))
+
+vi.mock('./context/AuthContext', () => ({
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAuth: () => ({ user: null, loading: false }),
+}))
+
+const mockUnsub = vi.fn()
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.mocked(subscribeEquipmentList).mockImplementation((_filters, cb) => {
+    cb([])
+    return mockUnsub
+  })
+})
 
 describe('App', () => {
-  it('renders the header with title', () => {
+  it('renders the Landing page at the root route', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('The Hytel Way')
+    expect(screen.getByText(/Rent Farm Equipment/i)).toBeInTheDocument()
   })
 
-  it('renders the counter with initial value of 0', () => {
+  it('renders the AgriRent brand in the nav', () => {
     render(<App />)
-    expect(screen.getByText('0')).toBeInTheDocument()
+    expect(screen.getAllByText('AgriRent').length).toBeGreaterThan(0)
   })
 
-  it('increments the counter when clicking increase button', () => {
+  it('shows a Sign In link when logged out', () => {
     render(<App />)
-    const increaseButton = screen.getByRole('button', { name: /increment counter/i })
-    fireEvent.click(increaseButton)
-    expect(screen.getByText('1')).toBeInTheDocument()
-  })
-
-  it('decrements the counter when clicking decrease button', () => {
-    render(<App />)
-    const decreaseButton = screen.getByRole('button', { name: /decrement counter/i })
-    fireEvent.click(decreaseButton)
-    expect(screen.getByText('-1')).toBeInTheDocument()
-  })
-
-  it('resets counter to zero when clicking reset button', () => {
-    render(<App />)
-    const increaseButton = screen.getByRole('button', { name: /increment counter/i })
-    const resetButton = screen.getByRole('button', { name: /reset/i })
-
-    // Increment a few times
-    fireEvent.click(increaseButton)
-    fireEvent.click(increaseButton)
-    expect(screen.getByText('2')).toBeInTheDocument()
-
-    // Reset
-    fireEvent.click(resetButton)
-    expect(screen.getByText('0')).toBeInTheDocument()
-  })
-
-  it('renders the stack overview card', () => {
-    render(<App />)
-    expect(screen.getByText('Stack Overview', { exact: false })).toBeInTheDocument()
-  })
-
-  it('renders the monorepo structure card', () => {
-    render(<App />)
-    expect(screen.getByText('Monorepo Structure', { exact: false })).toBeInTheDocument()
-  })
-
-  it('renders Vite and React logos', () => {
-    render(<App />)
-    expect(screen.getByAltText('Vite logo')).toBeInTheDocument()
-    expect(screen.getByAltText('React logo')).toBeInTheDocument()
+    expect(screen.getByText('Sign In')).toBeInTheDocument()
   })
 })

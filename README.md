@@ -162,52 +162,42 @@ const user = UserSchema.parse(data)
 
 ## CI/CD Pipeline
 
-This template includes a **fully configured CI/CD pipeline** using GitHub Actions and Workload Identity Federation (WIF) for secure deployments.
+A single GitHub Actions workflow (`.github/workflows/ci.yml`) runs checks and, only if they pass, deploys to Firebase Hosting.
 
 ### Branch Strategy
 
-| Branch  | Environment | Deployment                 |
-| ------- | ----------- | -------------------------- |
-| `dev`   | Development | Auto on push               |
-| `stage` | Staging     | Auto on push               |
-| `main`  | Production  | Manual (with confirmation) |
+| Branch | Environment | Deployment                                  |
+| ------ | ----------- | -------------------------------------------- |
+| `dev`  | Development | Auto on push, to a Firebase Hosting channel |
+| `main` | Production  | Auto on push, after checks pass             |
 
-### GitHub Actions Workflows
+Pull requests into either branch get their own temporary preview channel.
 
-| Workflow                | Trigger         | Purpose                              |
-| ----------------------- | --------------- | ------------------------------------ |
-| `ci.yml`                | PR & push       | Lint, typecheck, build, test         |
-| `deploy-dev.yml`        | Push to `dev`   | Deploy to development                |
-| `deploy-stage.yml`      | Push to `stage` | Deploy to staging                    |
-| `deploy-main.yml`       | Manual          | Deploy to production                 |
-| `release.yml`           | Push to `main`  | Automated versioning with Changesets |
-| `dependency-review.yml` | PR              | Check for vulnerable dependencies    |
+### The Workflow
 
-### Workload Identity Federation (WIF)
+| Job           | Runs on                               | Purpose                                   |
+| ------------- | -------------------------------------- | ------------------------------------------ |
+| `ci`          | Every PR + every push to `dev`/`main` | Lint, typecheck, test, build              |
+| `preview`     | Pull requests (needs `ci`)            | Deploy a temporary preview channel        |
+| `deploy-dev`  | Push to `dev` (needs `ci`)            | Deploy to the `dev` Hosting channel       |
+| `deploy-main` | Push to `main` (needs `ci`)           | Deploy to the `live` (production) channel |
 
-All deployments use **keyless authentication** with GCP:
-
-- No stored service account keys
-- Short-lived tokens (expire in ~1 hour)
-- Full audit trail in GCP
+Deploys use a Firebase service account key (via `firebase init hosting:github`), not Workload Identity Federation — simpler for a single project on the free plan. Firestore rules/indexes and Storage rules are **not** auto-deployed (security-sensitive, kept manual); Cloud Functions aren't used at all — the Spark (free) plan doesn't support deploying them.
 
 ### Required GitHub Secrets
 
-Configure these in your repository settings:
+| Secret                              | Description                              |
+| ------------------------------------ | ----------------------------------------- |
+| `FIREBASE_SERVICE_ACCOUNT`          | Service account key for Hosting deploys  |
+| `VITE_FIREBASE_API_KEY`             | Firebase web config (build-time)         |
+| `VITE_FIREBASE_AUTH_DOMAIN`         | Firebase web config                      |
+| `VITE_FIREBASE_PROJECT_ID`          | Firebase web config                      |
+| `VITE_FIREBASE_STORAGE_BUCKET`      | Firebase web config                      |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase web config                      |
+| `VITE_FIREBASE_APP_ID`              | Firebase web config                      |
+| `VITE_FIREBASE_MEASUREMENT_ID`      | Firebase web config                      |
 
-| Secret                           | Description           |
-| -------------------------------- | --------------------- |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | WIF provider path     |
-| `GCP_SA_EMAIL`                   | Service account email |
-
-### Setup Instructions
-
-1. **Configure WIF** using `scripts/setup-wif.sh`
-2. **Add secrets** to GitHub repository settings
-3. **Create environments** (`dev`, `stage`, `main`) in GitHub settings
-4. **Push to branches** to trigger deployments
-
-See [docs/ci-cd/CI-CD-Pipeline-Guide.md](docs/ci-cd/CI-CD-Pipeline-Guide.md) for detailed setup instructions.
+See [docs/ci-cd/CI-CD-Pipeline-Guide.md](docs/ci-cd/CI-CD-Pipeline-Guide.md) for full setup instructions.
 
 ---
 

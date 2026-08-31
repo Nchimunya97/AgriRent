@@ -4,9 +4,14 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Landing } from './Landing'
 import { subscribeEquipmentList } from '../services/equipmentService'
+import { useAuth } from '../context/AuthContext'
 
 vi.mock('../services/equipmentService', () => ({
   subscribeEquipmentList: vi.fn(),
+}))
+
+vi.mock('../context/AuthContext', () => ({
+  useAuth: vi.fn(),
 }))
 
 const mockUnsub = vi.fn()
@@ -57,6 +62,7 @@ const renderLanding = () =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(useAuth).mockReturnValue({ user: null } as any)
   vi.mocked(subscribeEquipmentList).mockImplementation((_filters, cb) => {
     cb([])
     return mockUnsub

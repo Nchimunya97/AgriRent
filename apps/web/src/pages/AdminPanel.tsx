@@ -1,32 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-
-const VERIFICATIONS = [
-  {
-    id: '1',
-    name: 'Harjinder Singh',
-    type: 'Owner',
-    location: 'Ludhiana, PB',
-    docs: 2,
-    submitted: '2 hours ago',
-  },
-  {
-    id: '2',
-    name: 'Punjab Agri Coop',
-    type: 'Cooperative',
-    location: 'Amritsar, PB',
-    docs: 3,
-    submitted: '5 hours ago',
-  },
-  {
-    id: '3',
-    name: 'Satbir Transport',
-    type: 'Transporter',
-    location: 'Jalandhar, PB',
-    docs: 2,
-    submitted: '1 day ago',
-  },
-]
+import { subscribeUnverifiedUsers, getAdminStats } from '../services/adminService'
+import { updateUserDoc } from '../services/userService'
+import type { AdminStats } from '../services/adminService'
+import type { UserDoc } from '../lib/types'
 
 type NavSection =
   | 'Dashboard'
@@ -37,14 +14,39 @@ type NavSection =
   | 'Settings'
   | 'Audit Logs'
 
-const TYPE_BADGES: Record<string, string> = {
-  Owner: 'bg-agri-soft-green text-agri-green',
-  Cooperative: 'bg-[#EEF0FF] text-[#4A5FDB]',
-  Transporter: 'bg-agri-warning text-[#92600A]',
+const ROLE_BADGES: Record<string, string> = {
+  owner: 'bg-agri-soft-green text-agri-green',
+  both: 'bg-agri-soft-green text-agri-green',
+  renter: 'bg-[#EEF0FF] text-[#4A5FDB]',
+  admin: 'bg-agri-warning text-[#92600A]',
 }
 
 export function AdminPanel() {
   const [activeNav, setActiveNav] = useState<NavSection>('Dashboard')
+  const [pending, setPending] = useState<UserDoc[]>([])
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const [actingOn, setActingOn] = useState<string | null>(null)
+
+  useEffect(() => {
+    const unsub = subscribeUnverifiedUsers(setPending)
+    return unsub
+  }, [])
+
+  useEffect(() => {
+    getAdminStats()
+      .then(setStats)
+      .finally(() => setStatsLoading(false))
+  }, [pending.length])
+
+  async function handleVerify(uid: string, verified: boolean) {
+    setActingOn(uid)
+    try {
+      await updateUserDoc(uid, { verified })
+    } finally {
+      setActingOn(null)
+    }
+  }
 
   const navSections = [
     {
@@ -100,16 +102,22 @@ export function AdminPanel() {
         <div className="p-8">
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-            {[
-              ['Total Users', '8,432', false],
-              ['Equipment Listed', '10,241', false],
-              ['Pending Verification', '23', true],
-              ['Active Bookings', '156', false],
-              ['Revenue (June)', '₹8.2L', false],
-              ['Open Disputes', '4', false],
-            ].map(([label, val, amber]) => (
+            {(
+              [
+                ['Total Users', stats?.totalUsers, false],
+                ['Equipment Listed', stats?.totalEquipment, false],
+                ['Pending Verification', stats?.pendingVerification, true],
+                ['Active Bookings', stats?.activeBookings, false],
+                ['Pending Bookings', stats?.pendingBookings, false],
+                [
+                  'Revenue (Completed)',
+                  stats ? `K${stats.completedRevenue.toLocaleString()}` : undefined,
+                  false,
+                ],
+              ] as [string, string | number | undefined, boolean][]
+            ).map(([label, val, amber]) => (
               <div
-                key={label as string}
+                key={label}
                 className={`rounded-2xl border p-5 ${amber ? 'bg-agri-warning border-amber-200' : 'bg-white border-agri-card-border'}`}
               >
                 <p
@@ -120,7 +128,7 @@ export function AdminPanel() {
                 <p
                   className={`font-sora font-extrabold text-[26px] ${amber ? 'text-agri-amber' : 'text-agri-text-primary'}`}
                 >
-                  {val}
+                  {statsLoading ? '—' : (val ?? 0)}
                 </p>
               </div>
             ))}
@@ -132,55 +140,69 @@ export function AdminPanel() {
               <h3 className="font-sora font-bold text-[15px] text-agri-text-primary">
                 Verification Queue
               </h3>
+              <p className="text-[12px] text-agri-text-muted mt-0.5">
+                Users who haven't been marked verified yet
+              </p>
             </div>
-            <table className="w-full">
-              <thead className="bg-agri-canvas">
-                <tr>
-                  {['Applicant', 'Type', 'Location', 'Documents', 'Submitted', 'Actions'].map(h => (
-                    <th
-                      key={h}
-                      className="text-left px-6 py-3 text-[11px] font-semibold text-agri-text-muted uppercase tracking-wide"
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {VERIFICATIONS.map(v => (
-                  <tr
-                    key={v.id}
-                    className="border-t border-agri-card-border hover:bg-agri-canvas/50 transition-colors"
-                  >
-                    <td className="px-6 py-4 font-medium text-[13px] text-agri-text-primary">
-                      {v.name}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-badge ${TYPE_BADGES[v.type]}`}
+            {pending.length === 0 ? (
+              <div className="px-6 py-10 text-center text-[13px] text-agri-text-muted">
+                No users pending verification.
+              </div>
+            ) : (
+              <table className="w-full">
+                <thead className="bg-agri-canvas">
+                  <tr>
+                    {['User', 'Role', 'Location', 'Joined', 'Actions'].map(h => (
+                      <th
+                        key={h}
+                        className="text-left px-6 py-3 text-[11px] font-semibold text-agri-text-muted uppercase tracking-wide"
                       >
-                        {v.type}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-[13px] text-agri-text-secondary">{v.location}</td>
-                    <td className="px-6 py-4 text-[13px] text-agri-text-secondary">
-                      {v.docs} files
-                    </td>
-                    <td className="px-6 py-4 text-[13px] text-agri-text-muted">{v.submitted}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button className="bg-agri-soft-green text-agri-green font-semibold text-[12px] px-3 py-1.5 rounded-lg hover:bg-agri-soft-green/80 transition-colors">
-                          Approve
-                        </button>
-                        <button className="bg-red-50 text-agri-error font-semibold text-[12px] px-3 py-1.5 rounded-lg hover:bg-red-100 transition-colors">
-                          Reject
-                        </button>
-                      </div>
-                    </td>
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pending.map(u => (
+                    <tr
+                      key={u.uid}
+                      className="border-t border-agri-card-border hover:bg-agri-canvas/50 transition-colors"
+                    >
+                      <td className="px-6 py-4 font-medium text-[13px] text-agri-text-primary">
+                        {u.name || u.email || u.phone || u.uid}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-badge capitalize ${ROLE_BADGES[u.role] ?? ROLE_BADGES.renter}`}
+                        >
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-[13px] text-agri-text-secondary">
+                        {u.district && u.province ? `${u.district}, ${u.province}` : '—'}
+                      </td>
+                      <td className="px-6 py-4 text-[13px] text-agri-text-muted">
+                        {typeof u.createdAt?.toDate === 'function'
+                          ? u.createdAt.toDate().toLocaleDateString('en-ZM', {
+                              day: 'numeric',
+                              month: 'short',
+                            })
+                          : '—'}
+                      </td>
+                      <td className="px-6 py-4">
+                        <button
+                          onClick={() => handleVerify(u.uid, true)}
+                          disabled={actingOn === u.uid}
+                          className="bg-agri-soft-green text-agri-green font-semibold text-[12px] px-3 py-1.5 rounded-lg hover:bg-agri-soft-green/80 transition-colors disabled:opacity-50"
+                        >
+                          {actingOn === u.uid ? 'Verifying…' : 'Verify'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </main>
