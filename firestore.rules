@@ -40,7 +40,8 @@ service cloud.firestore {
         request.auth.uid == resource.data.ownerId ||
         isAdmin()
       );
-      allow create: if isAuth() && request.resource.data.renterId == request.auth.uid;
+      allow create: if isAuth() && request.resource.data.renterId == request.auth.uid
+        && request.resource.data.renterId != request.resource.data.ownerId;
       allow update: if isAuth() && (
         request.auth.uid == resource.data.renterId ||
         request.auth.uid == resource.data.ownerId ||

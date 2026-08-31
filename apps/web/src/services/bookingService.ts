@@ -71,6 +71,16 @@ export async function updateBookingStatus(id: string, status: BookingDoc['status
   await updateDoc(doc(db, COL, id), { status, updatedAt: serverTimestamp() })
 }
 
+/** Marks the equipment as returned. No real payment gateway exists yet, so "paid" here just
+ * records that the owner confirms payment was received (e.g. via mobile money) outside the app. */
+export async function completeBooking(id: string): Promise<void> {
+  await updateDoc(doc(db, COL, id), {
+    status: 'completed',
+    paymentStatus: 'paid',
+    updatedAt: serverTimestamp(),
+  })
+}
+
 export function subscribeEquipmentBookings(
   equipmentId: string,
   cb: (items: BookingDoc[]) => void

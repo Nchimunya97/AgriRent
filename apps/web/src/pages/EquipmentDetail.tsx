@@ -6,6 +6,7 @@ import { createBooking, subscribeEquipmentBookings } from '../services/bookingSe
 import { createNotification } from '../services/notificationService'
 import { subscribeEquipmentReviews } from '../services/reviewService'
 import { getOrCreateConversation } from '../services/messageService'
+import { EquipmentMap } from '../components/EquipmentMap'
 import type { ReviewDoc } from '../lib/types'
 import type { EquipmentDoc } from '../lib/types'
 import { Timestamp } from 'firebase/firestore'
@@ -208,6 +209,7 @@ function BookingCalculator({
   const [bookingId, setBookingId] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  const isOwnListing = user?.uid === equipment.ownerId
   const durationDays = unit === 'day' ? duration : duration * 7
   const rangeStart = new Date(`${startDate}T00:00:00`)
   const rangeEnd = new Date(rangeStart.getTime() + durationDays * 86400000)
@@ -230,7 +232,7 @@ function BookingCalculator({
       navigate('/signin')
       return
     }
-    if (hasConflict) return
+    if (hasConflict || isOwnListing) return
     setSubmitting(true)
     try {
       const id = await createBooking({
@@ -521,10 +523,14 @@ function BookingCalculator({
 
       <button
         onClick={() => (user ? setStep(1) : navigate('/signin'))}
-        disabled={hasConflict}
+        disabled={hasConflict || isOwnListing}
         className="w-full bg-agri-green hover:bg-[#245234] text-white font-semibold py-3.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {hasConflict ? 'Unavailable for these dates' : `Book Now — K${grandTotal.toLocaleString()}`}
+        {isOwnListing
+          ? 'This is your listing'
+          : hasConflict
+            ? 'Unavailable for these dates'
+            : `Book Now — K${grandTotal.toLocaleString()}`}
       </button>
     </div>
   )
@@ -643,22 +649,43 @@ export function EquipmentDetail() {
 
       <div className="max-w-[1200px] mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-[1fr_378px] gap-8">
         <div>
-          <div
-            className="h-[370px] rounded-2xl relative overflow-hidden mb-6"
-            style={{ background: gradient }}
-          >
-            <div className="absolute top-4 left-4 flex gap-2">
-              {equipment.rating >= 4.8 && (
-                <span className="bg-agri-amber text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-badge">
-                  Top Rated
-                </span>
+          <div className="mb-6">
+            <div className="h-[370px] rounded-2xl relative overflow-hidden">
+              {equipment.photos?.[0] ? (
+                <img
+                  src={equipment.photos[0]}
+                  alt={equipment.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full" style={{ background: gradient }} />
               )}
-              {equipment.ownerName && (
-                <span className="bg-agri-soft-green text-agri-green text-[11px] font-semibold px-2.5 py-1 rounded-badge flex items-center gap-1">
-                  ✓ KYC Verified
-                </span>
-              )}
+              <div className="absolute top-4 left-4 flex gap-2">
+                {equipment.rating >= 4.8 && (
+                  <span className="bg-agri-amber text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-badge">
+                    Top Rated
+                  </span>
+                )}
+                {equipment.ownerName && (
+                  <span className="bg-agri-soft-green text-agri-green text-[11px] font-semibold px-2.5 py-1 rounded-badge flex items-center gap-1">
+                    ✓ KYC Verified
+                  </span>
+                )}
+              </div>
             </div>
+            {equipment.photos && equipment.photos.length > 1 && (
+              <div className="grid grid-cols-4 gap-2 mt-2">
+                {equipment.photos.slice(1, 4).map((url, i) => (
+                  <div key={i} className="h-[80px] rounded-xl overflow-hidden">
+                    <img
+                      src={url}
+                      alt={`${equipment.name} ${i + 2}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="mb-5">
@@ -732,15 +759,15 @@ export function EquipmentDetail() {
                 {equipment.district}, {equipment.province}
               </span>
             </div>
-            <div className="h-[180px] bg-agri-canvas relative overflow-hidden">
-              <iframe
-                title="Equipment location"
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=25.0,-18.0,34.0,-8.0&layer=mapnik&marker=-13.1339,28.3286`}
-                className="w-full h-full border-0 opacity-80"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 pointer-events-none" />
-            </div>
+            {equipment.lat != null && equipment.lng != null ? (
+              <EquipmentMap lat={equipment.lat} lng={equipment.lng} name={equipment.name} />
+            ) : (
+              <div className="h-[180px] bg-agri-canvas flex items-center justify-center">
+                <span className="text-[12px] text-agri-text-muted">
+                  Map unavailable for this listing
+                </span>
+              </div>
+            )}
             <div className="px-5 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg

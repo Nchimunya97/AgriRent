@@ -528,12 +528,21 @@ export function OwnerDashboard() {
                   key={item.id}
                   className="bg-white rounded-2xl border border-agri-card-border overflow-hidden"
                 >
-                  <div
-                    className="h-[150px] relative"
-                    style={{
-                      background: item.gradient || 'linear-gradient(135deg, #122A1C, #2D6B45)',
-                    }}
-                  >
+                  <div className="h-[150px] relative overflow-hidden">
+                    {item.photos?.[0] ? (
+                      <img
+                        src={item.photos[0]}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="w-full h-full"
+                        style={{
+                          background: item.gradient || 'linear-gradient(135deg, #122A1C, #2D6B45)',
+                        }}
+                      />
+                    )}
                     <span className="absolute top-3 left-3 bg-agri-success text-white text-[10px] font-bold px-2 py-1 rounded-badge">
                       {item.available ? 'Active' : 'Paused'}
                     </span>
@@ -550,7 +559,10 @@ export function OwnerDashboard() {
                         K{item.pricePerDay.toLocaleString()}
                         <span className="text-[11px] font-normal text-agri-text-muted">/day</span>
                       </span>
-                      <button className="text-[12px] font-semibold text-agri-green border border-agri-green px-3 py-1 rounded-lg hover:bg-agri-soft-green transition-colors">
+                      <button
+                        onClick={() => navigate(`/owner/edit-equipment/${item.id}`)}
+                        className="text-[12px] font-semibold text-agri-green border border-agri-green px-3 py-1 rounded-lg hover:bg-agri-soft-green transition-colors"
+                      >
                         Edit
                       </button>
                     </div>

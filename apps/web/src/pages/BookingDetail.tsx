@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getBooking } from '../services/bookingService'
+import { getBooking, updateBookingStatus, completeBooking } from '../services/bookingService'
+import { createNotification } from '../services/notificationService'
 import { getOrCreateConversation } from '../services/messageService'
 import type { BookingDoc } from '../lib/types'
 import { PageLoader } from '../components/Spinner'
@@ -74,6 +75,7 @@ export function BookingDetail() {
   const [notFound, setNotFound] = useState(false)
   const [checks, setChecks] = useState(CHECKS.map((_, i) => i < 3))
   const [messaging, setMessaging] = useState(false)
+  const [actionLoading, setActionLoading] = useState(false)
 
   useEffect(() => {
     if (!id) {
@@ -130,6 +132,101 @@ export function BookingDetail() {
       navigate(`/messages?conv=${convId}`)
     } finally {
       setMessaging(false)
+    }
+  }
+
+  async function handleAccept() {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      await updateBookingStatus(booking.id, 'confirmed')
+      await createNotification({
+        userId: booking.renterId,
+        type: 'booking_confirmed',
+        title: 'Booking Confirmed',
+        body: `Your booking for ${booking.equipmentName} has been confirmed by the owner.`,
+        link: `/bookings/${booking.id}`,
+        read: false,
+      })
+      setBooking({ ...booking, status: 'confirmed' })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function handleDecline() {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      await updateBookingStatus(booking.id, 'cancelled')
+      await createNotification({
+        userId: booking.renterId,
+        type: 'booking_declined',
+        title: 'Booking Declined',
+        body: `Your booking request for ${booking.equipmentName} was not accepted by the owner.`,
+        link: '/bookings',
+        read: false,
+      })
+      setBooking({ ...booking, status: 'cancelled' })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function handleCancel() {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      await updateBookingStatus(booking.id, 'cancelled')
+      await createNotification({
+        userId: booking.ownerId,
+        type: 'system',
+        title: 'Booking Cancelled',
+        body: `${booking.renterName} cancelled their booking for ${booking.equipmentName}.`,
+        link: '/owner/dashboard',
+        read: false,
+      })
+      setBooking({ ...booking, status: 'cancelled' })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function handlePickup() {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      await updateBookingStatus(booking.id, 'active')
+      await createNotification({
+        userId: booking.renterId,
+        type: 'system',
+        title: 'Equipment Picked Up',
+        body: `Your rental of ${booking.equipmentName} is now active.`,
+        link: `/bookings/${booking.id}`,
+        read: false,
+      })
+      setBooking({ ...booking, status: 'active' })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function handleComplete() {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      await completeBooking(booking.id)
+      await createNotification({
+        userId: booking.renterId,
+        type: 'booking_completed',
+        title: 'Booking Completed',
+        body: `Your rental of ${booking.equipmentName} is complete. You can leave a review from My Bookings.`,
+        link: '/bookings',
+        read: false,
+      })
+      setBooking({ ...booking, status: 'completed', paymentStatus: 'paid' })
+    } finally {
+      setActionLoading(false)
     }
   }
 
@@ -275,6 +372,62 @@ export function BookingDetail() {
                   : 'Waiting for the owner to confirm your booking.'}
               </p>
             </div>
+          )}
+
+          {/* Status actions */}
+          {booking.status === 'pending' && isOwner && (
+            <div className="flex gap-3">
+              <button
+                onClick={handleAccept}
+                disabled={actionLoading}
+                className="flex-1 py-3 bg-agri-green hover:bg-[#245234] text-white font-semibold rounded-xl text-[13px] transition-colors disabled:opacity-50"
+              >
+                {actionLoading ? 'Working…' : 'Accept Booking'}
+              </button>
+              <button
+                onClick={handleDecline}
+                disabled={actionLoading}
+                className="flex-1 py-3 border-2 border-red-200 text-red-500 font-semibold rounded-xl text-[13px] hover:bg-red-50 transition-colors disabled:opacity-50"
+              >
+                Decline
+              </button>
+            </div>
+          )}
+          {booking.status === 'pending' && !isOwner && (
+            <button
+              onClick={handleCancel}
+              disabled={actionLoading}
+              className="w-full py-3 border-2 border-red-200 text-red-500 font-semibold rounded-xl text-[13px] hover:bg-red-50 transition-colors disabled:opacity-50"
+            >
+              {actionLoading ? 'Working…' : 'Cancel Request'}
+            </button>
+          )}
+          {booking.status === 'confirmed' && isOwner && (
+            <button
+              onClick={handlePickup}
+              disabled={actionLoading}
+              className="w-full py-3 bg-agri-green hover:bg-[#245234] text-white font-semibold rounded-xl text-[13px] transition-colors disabled:opacity-50"
+            >
+              {actionLoading ? 'Working…' : 'Mark as Picked Up'}
+            </button>
+          )}
+          {booking.status === 'confirmed' && !isOwner && (
+            <button
+              onClick={handleCancel}
+              disabled={actionLoading}
+              className="w-full py-3 border-2 border-red-200 text-red-500 font-semibold rounded-xl text-[13px] hover:bg-red-50 transition-colors disabled:opacity-50"
+            >
+              {actionLoading ? 'Working…' : 'Cancel Booking'}
+            </button>
+          )}
+          {booking.status === 'active' && isOwner && (
+            <button
+              onClick={handleComplete}
+              disabled={actionLoading}
+              className="w-full py-3 bg-agri-green hover:bg-[#245234] text-white font-semibold rounded-xl text-[13px] transition-colors disabled:opacity-50"
+            >
+              {actionLoading ? 'Working…' : 'Mark as Returned & Complete'}
+            </button>
           )}
 
           {/* Handover checklist */}

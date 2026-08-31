@@ -40,7 +40,10 @@ export interface EquipmentDoc {
   surgeRate: number
   province: string
   district: string
+  lat?: number
+  lng?: number
   photos: string[]
+  documents?: { ownership?: string; insurance?: string; serviceRecords?: string }
   gradient: string
   available: boolean
   rating: number

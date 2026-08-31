@@ -99,7 +99,63 @@ const TESTIMONIALS = [
       'As a first-time renter I was nervous, but the app guides you through everything. The GPS tracking meant I always knew where the sprayer was on my fields.',
     initials: 'GT',
   },
+  {
+    name: 'Kondwani Banda',
+    role: 'Combine Owner',
+    province: 'Central Province',
+    quote:
+      'My harvester used to sit in the shed for most of the year. It is now booked out almost every week during harvest season, and I set the price myself.',
+    initials: 'KB',
+  },
+  {
+    name: 'Mwansa Chola',
+    role: 'Cooperative Chair',
+    province: 'Northern Province',
+    quote:
+      'Our farming cooperative pools bookings through AgriRent instead of one truck for the whole group. Everyone gets equipment on time now, not just whoever asks first.',
+    initials: 'MC',
+  },
+  {
+    name: 'Precious Zulu',
+    role: 'Vegetable Farmer',
+    province: 'Lusaka Province',
+    quote:
+      'I book an irrigation pump for two weeks at planting time and send it back. No loan, no maintenance costs sitting idle the rest of the year.',
+    initials: 'PZ',
+  },
 ]
+
+const TESTIMONIAL_COLUMNS = [
+  TESTIMONIALS.slice(0, 2),
+  TESTIMONIALS.slice(2, 4),
+  TESTIMONIALS.slice(4, 6),
+]
+
+function TestimonialCard({ t }: { t: (typeof TESTIMONIALS)[number] }) {
+  return (
+    <div className="group bg-white rounded-2xl border border-agri-card-border p-6 hover:shadow-lg hover:border-agri-green/30 transition-all duration-200 shrink-0">
+      <div className="flex items-center gap-0.5 mb-4">
+        {[...Array(5)].map((_, i) => (
+          <StarIcon key={i} />
+        ))}
+      </div>
+      <p className="text-[14px] text-agri-text-secondary leading-relaxed mb-5 italic">
+        "{t.quote}"
+      </p>
+      <div className="flex items-center gap-3 pt-4 border-t border-agri-card-border">
+        <div className="w-9 h-9 rounded-full bg-agri-green/20 flex items-center justify-center shrink-0">
+          <span className="font-sora font-bold text-[12px] text-agri-green">{t.initials}</span>
+        </div>
+        <div>
+          <p className="font-sora font-bold text-[13px] text-agri-text-primary">{t.name}</p>
+          <p className="text-[12px] text-agri-text-muted">
+            {t.role} · {t.province}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const HERO_IMAGES = [
   {
@@ -581,34 +637,18 @@ export function Landing() {
           <p className="text-agri-text-secondary text-center mb-10">
             Real stories from farmers across the country
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map(t => (
-              <div
-                key={t.name}
-                className="group bg-white rounded-2xl border border-agri-card-border p-6 hover:shadow-lg hover:border-agri-green/30 transition-all duration-200"
-              >
-                <div className="flex items-center gap-0.5 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <StarIcon key={i} />
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 h-[560px] overflow-hidden">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-agri-canvas to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-agri-canvas to-transparent z-10" />
+            {TESTIMONIAL_COLUMNS.map((column, i) => (
+              <div key={i} className="overflow-hidden">
+                <div
+                  className="flex flex-col gap-6 animate-[marquee-up_linear_infinite] hover:[animation-play-state:paused]"
+                  style={{ animationDuration: `${22 + i * 4}s` }}
+                >
+                  {[...column, ...column].map((t, j) => (
+                    <TestimonialCard key={`${t.name}-${j}`} t={t} />
                   ))}
-                </div>
-                <p className="text-[14px] text-agri-text-secondary leading-relaxed mb-5 italic">
-                  "{t.quote}"
-                </p>
-                <div className="flex items-center gap-3 pt-4 border-t border-agri-card-border">
-                  <div className="w-9 h-9 rounded-full bg-agri-green/20 flex items-center justify-center shrink-0">
-                    <span className="font-sora font-bold text-[12px] text-agri-green">
-                      {t.initials}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="font-sora font-bold text-[13px] text-agri-text-primary">
-                      {t.name}
-                    </p>
-                    <p className="text-[12px] text-agri-text-muted">
-                      {t.role} · {t.province}
-                    </p>
-                  </div>
                 </div>
               </div>
             ))}
@@ -627,14 +667,18 @@ export function Landing() {
           </div>
           <p className="text-white/40 text-[13px]">© 2026 AgriRent Zambia. All rights reserved.</p>
           <div className="flex gap-6">
-            {['Privacy', 'Terms', 'Support'].map(l => (
-              <a
-                key={l}
-                href="#"
+            {[
+              ['Privacy', '/privacy'],
+              ['Terms', '/terms'],
+              ['Support', '/support'],
+            ].map(([label, to]) => (
+              <Link
+                key={label}
+                to={to}
                 className="text-white/50 hover:text-white text-[13px] no-underline transition-colors"
               >
-                {l}
-              </a>
+                {label}
+              </Link>
             ))}
           </div>
         </div>

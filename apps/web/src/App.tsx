@@ -14,6 +14,9 @@ import { AdminPanel } from './pages/AdminPanel'
 import { Messages } from './pages/Messages'
 import { Notifications } from './pages/Notifications'
 import { Profile } from './pages/Profile'
+import { PrivacyPolicy } from './pages/PrivacyPolicy'
+import { TermsOfService } from './pages/TermsOfService'
+import { Support } from './pages/Support'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -37,6 +40,9 @@ function AppRoutes() {
       <Route path="/signin" element={<SignIn />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/search" element={<Search />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/support" element={<Support />} />
       <Route path="/equipment/:id" element={<EquipmentDetail />} />
       <Route
         path="/bookings"
@@ -64,6 +70,14 @@ function AppRoutes() {
       />
       <Route
         path="/owner/add-equipment"
+        element={
+          <ProtectedRoute>
+            <AddEquipment />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/owner/edit-equipment/:id"
         element={
           <ProtectedRoute>
             <AddEquipment />

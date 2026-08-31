@@ -76,6 +76,12 @@ export default {
         base: "10px",
         badge: "8px",
       },
+      keyframes: {
+        "marquee-up": {
+          "0%": { transform: "translateY(0)" },
+          "100%": { transform: "translateY(-50%)" },
+        },
+      },
       backgroundImage: {
         "hero-gradient": "radial-gradient(ellipse at center, #122A1C 0%, #071A0F 100%)",
         "nav-gradient": "linear-gradient(135deg, #0F2418 0%, #1A3328 100%)",

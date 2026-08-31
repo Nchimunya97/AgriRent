@@ -104,6 +104,17 @@ export async function uploadEquipmentPhoto(
   return getDownloadURL(snapshot.ref)
 }
 
+export async function uploadEquipmentDocument(
+  equipmentId: string,
+  key: string,
+  file: File
+): Promise<string> {
+  const ext = file.type === 'application/pdf' ? 'pdf' : 'jpg'
+  const storageRef = ref(storage, `equipment/${equipmentId}/docs/${key}.${ext}`)
+  const snapshot = await uploadBytes(storageRef, file)
+  return getDownloadURL(snapshot.ref)
+}
+
 export async function updateEquipment(id: string, data: Partial<EquipmentDoc>): Promise<void> {
   await updateDoc(doc(db, COL, id), { ...data, updatedAt: serverTimestamp() })
 }

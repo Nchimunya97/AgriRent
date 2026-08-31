@@ -1,10 +1,26 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { newEquipmentId, addEquipmentWithId, uploadEquipmentPhoto } from '../services/equipmentService'
+import {
+  newEquipmentId,
+  addEquipmentWithId,
+  updateEquipment,
+  getEquipment,
+  uploadEquipmentPhoto,
+  uploadEquipmentDocument,
+} from '../services/equipmentService'
 import { compressImage } from '../lib/image'
+import { geocodeLocation } from '../lib/googleMaps'
+import { PageLoader } from '../components/Spinner'
 
 type Step = 1 | 2 | 3 | 4
+type DocKey = 'ownership' | 'insurance' | 'serviceRecords'
+
+const DOC_FIELDS: { key: DocKey; label: string; required: boolean }[] = [
+  { key: 'ownership', label: 'Ownership Certificate', required: true },
+  { key: 'insurance', label: 'Insurance Certificate', required: true },
+  { key: 'serviceRecords', label: 'Service Records', required: false },
+]
 
 const CATEGORIES = [
   'Tractors',
@@ -50,6 +66,8 @@ const GRADIENTS = [
 export function AddEquipment() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { id: editId } = useParams<{ id: string }>()
+  const [initLoading, setInitLoading] = useState(!!editId)
   const [step, setStep] = useState<Step>(1)
   const [category, setCategory] = useState('Tractors')
   const [brand, setBrand] = useState('')
@@ -65,9 +83,57 @@ export function AddEquipment() {
   const [dailyRate, setDailyRate] = useState('')
   const [deposit, setDeposit] = useState('')
   const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState('')
   const [photoFiles, setPhotoFiles] = useState<(File | null)[]>([null, null, null, null])
   const [photoPreviews, setPhotoPreviews] = useState<(string | null)[]>([null, null, null, null])
   const [uploadStatus, setUploadStatus] = useState('')
+  const [docFiles, setDocFiles] = useState<Record<DocKey, File | null>>({
+    ownership: null,
+    insurance: null,
+    serviceRecords: null,
+  })
+  const [docExistingUrls, setDocExistingUrls] = useState<Record<DocKey, string | null>>({
+    ownership: null,
+    insurance: null,
+    serviceRecords: null,
+  })
+
+  useEffect(() => {
+    if (!editId || !user) return
+    const ownerUid = user.uid
+    getEquipment(editId).then(eq => {
+      if (!eq || eq.ownerId !== ownerUid) {
+        navigate('/owner/dashboard')
+        return
+      }
+      setCategory(eq.category)
+      setBrand(eq.brand)
+      setModel(eq.model)
+      setYear(String(eq.year))
+      setHp(String(eq.hp))
+      setCondition(eq.condition)
+      setProvince(eq.province)
+      setDistrict(eq.district)
+      setDrive(eq.drive === '4WD' ? '4WD' : '2WD')
+      setHours(String(eq.hours))
+      setDescription(eq.description)
+      setDailyRate(String(eq.pricePerDay))
+      setDeposit(String(eq.deposit))
+      setPhotoPreviews(prev => {
+        const next = [...prev]
+        eq.photos.slice(0, 4).forEach((url, i) => {
+          next[i] = url
+        })
+        return next
+      })
+      setDocExistingUrls({
+        ownership: eq.documents?.ownership ?? null,
+        insurance: eq.documents?.insurance ?? null,
+        serviceRecords: eq.documents?.serviceRecords ?? null,
+      })
+      setInitLoading(false)
+    })
+  }, [editId, user?.uid, navigate])
 
   function handlePhotoSelect(index: number, file: File | undefined) {
     if (!file) return
@@ -84,12 +150,54 @@ export function AddEquipment() {
     })
   }
 
+  function handleDocSelect(key: DocKey, file: File | undefined) {
+    if (!file) return
+    setDocFiles(prev => ({ ...prev, [key]: file }))
+  }
+
   const suggested =
     category === 'Tractors'
       ? { low: 400, suggested: 650, high: 900 }
       : category === 'Combine Harvesters'
         ? { low: 1200, suggested: 2000, high: 3000 }
         : { low: 200, suggested: 400, high: 700 }
+
+  function validateStep(s: Step): string | null {
+    if (s === 1) {
+      if (!brand) return 'Please select a brand.'
+      if (!model.trim()) return 'Please enter a model.'
+      if (!year) return 'Please select a year.'
+      if (!hp || Number(hp) <= 0) return 'Please enter the engine horsepower.'
+      if (!province) return 'Please select a province.'
+      if (!district.trim()) return 'Please enter a district or town.'
+    }
+    if (s === 2) {
+      if (!hours.trim()) return 'Please enter the hours used.'
+    }
+    if (s === 3) {
+      if (!dailyRate || Number(dailyRate) <= 0) return 'Please enter a daily rate.'
+    }
+    if (s === 4) {
+      if (!photoPreviews[0]) return 'Please add a main photo.'
+      for (const { key, label, required } of DOC_FIELDS) {
+        if (required && !docFiles[key] && !docExistingUrls[key]) {
+          return `Please upload the ${label.toLowerCase()}.`
+        }
+      }
+    }
+    return null
+  }
+
+  function handleContinue() {
+    const error = validateStep(step)
+    if (error) {
+      setFormError(error)
+      return
+    }
+    setFormError('')
+    if (step < 4) setStep(s => (s + 1) as Step)
+    else handleSubmit()
+  }
 
   async function handleSubmit() {
     if (!user) {
@@ -98,26 +206,36 @@ export function AddEquipment() {
     }
     setLoading(true)
     try {
-      const equipmentId = newEquipmentId()
-      const photos: string[] = []
-      const selectedFiles = photoFiles
+      const equipmentId = editId ?? newEquipmentId()
+
+      const photoUrls: (string | null)[] = [...photoPreviews]
+      const selectedPhotos = photoFiles
         .map((file, index) => ({ file, index }))
         .filter((entry): entry is { file: File; index: number } => entry.file !== null)
-
-      for (const [i, { file, index }] of selectedFiles.entries()) {
-        setUploadStatus(`Uploading photo ${i + 1} of ${selectedFiles.length}…`)
+      for (const [i, { file, index }] of selectedPhotos.entries()) {
+        setUploadStatus(`Uploading photo ${i + 1} of ${selectedPhotos.length}…`)
         const compressed = await compressImage(file)
-        const url = await uploadEquipmentPhoto(equipmentId, index, compressed)
-        photos.push(url)
+        photoUrls[index] = await uploadEquipmentPhoto(equipmentId, index, compressed)
       }
+      const photos = photoUrls.filter((u): u is string => !!u)
+
+      const documents: EquipmentDocuments = {}
+      for (const { key, label } of DOC_FIELDS) {
+        const file = docFiles[key]
+        if (file) {
+          setUploadStatus(`Uploading ${label}…`)
+          documents[key] = await uploadEquipmentDocument(equipmentId, key, file)
+        } else if (docExistingUrls[key]) {
+          documents[key] = docExistingUrls[key] as string
+        }
+      }
+
+      setUploadStatus('Locating on map…')
+      const coords = await geocodeLocation(district, province)
       setUploadStatus('')
 
       const gradientIndex = CATEGORIES.indexOf(category) % GRADIENTS.length
-      await addEquipmentWithId(equipmentId, {
-        ownerId: user.uid,
-        ownerName: user.name || 'Equipment Owner',
-        ownerRating: 0,
-        ownerSince: new Date().toLocaleDateString('en-ZM', { month: 'short', year: 'numeric' }),
+      const formFields = {
         name: `${brand} ${model}`.trim() || category,
         category,
         type: category,
@@ -132,15 +250,29 @@ export function AddEquipment() {
         description,
         pricePerDay: Number(dailyRate) || 0,
         deposit: Number(deposit) || 0,
-        surgeRate: 0,
         province,
         district,
+        ...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
         photos,
+        documents,
         gradient: GRADIENTS[gradientIndex],
-        available: true,
-        rating: 0,
-        reviewCount: 0,
-      })
+      }
+
+      if (editId) {
+        await updateEquipment(editId, formFields)
+      } else {
+        await addEquipmentWithId(equipmentId, {
+          ...formFields,
+          ownerId: user.uid,
+          ownerName: user.name || 'Equipment Owner',
+          ownerRating: 0,
+          ownerSince: new Date().toLocaleDateString('en-ZM', { month: 'short', year: 'numeric' }),
+          surgeRate: 0,
+          available: true,
+          rating: 0,
+          reviewCount: 0,
+        })
+      }
       navigate('/owner/dashboard')
     } finally {
       setLoading(false)
@@ -155,11 +287,15 @@ export function AddEquipment() {
     { num: 4, label: 'Photos' },
   ]
 
+  if (initLoading) return <PageLoader />
+
   return (
     <div className="min-h-screen bg-agri-canvas py-8 px-4">
       <div className="max-w-[660px] mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="font-sora font-bold text-[20px] text-agri-text-primary">Add Equipment</h1>
+          <h1 className="font-sora font-bold text-[20px] text-agri-text-primary">
+            {editId ? 'Edit Equipment' : 'Add Equipment'}
+          </h1>
           <button
             onClick={() => navigate('/owner/dashboard')}
             className="text-[13px] text-agri-text-muted hover:text-agri-text-secondary"
@@ -461,7 +597,11 @@ export function AddEquipment() {
                   className="aspect-square rounded-xl border-2 border-dashed border-agri-green cursor-pointer flex flex-col items-center justify-center gap-1 hover:bg-agri-soft-green/20 transition-colors overflow-hidden relative"
                   style={
                     photoPreviews[0]
-                      ? { backgroundImage: `url(${photoPreviews[0]})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                      ? {
+                          backgroundImage: `url(${photoPreviews[0]})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                        }
                       : undefined
                   }
                 >
@@ -495,7 +635,11 @@ export function AddEquipment() {
                     className="aspect-square rounded-xl border-2 border-dashed border-agri-card-border cursor-pointer flex items-center justify-center hover:border-agri-green/40 transition-colors overflow-hidden"
                     style={
                       photoPreviews[i]
-                        ? { backgroundImage: `url(${photoPreviews[i]})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                        ? {
+                            backgroundImage: `url(${photoPreviews[i]})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }
                         : undefined
                     }
                   >
@@ -526,31 +670,47 @@ export function AddEquipment() {
                 Add up to 4 photos. The first one is used as the main listing image.
               </p>
               <div className="space-y-3">
-                {[
-                  ['Ownership Certificate', true],
-                  ['Insurance Certificate', true],
-                  ['Service Records', false],
-                ].map(([label, required]) => (
-                  <div
-                    key={label as string}
-                    className="flex items-center gap-4 p-4 bg-agri-canvas rounded-xl border border-agri-card-border"
-                  >
-                    <div className="flex-1">
-                      <p className="text-[13px] font-semibold text-agri-text-primary">
-                        {label as string}
-                      </p>
-                      {required && <p className="text-[11px] text-agri-error">Required</p>}
+                {DOC_FIELDS.map(({ key, label, required }) => {
+                  const newFile = docFiles[key]
+                  const existingUrl = docExistingUrls[key]
+                  const hasFile = !!newFile || !!existingUrl
+                  return (
+                    <div
+                      key={key}
+                      className="flex items-center gap-4 p-4 bg-agri-canvas rounded-xl border border-agri-card-border"
+                    >
+                      <div className="flex-1">
+                        <p className="text-[13px] font-semibold text-agri-text-primary">{label}</p>
+                        {required && !hasFile && (
+                          <p className="text-[11px] text-agri-error">Required</p>
+                        )}
+                        {newFile && (
+                          <p className="text-[11px] text-agri-success">✓ {newFile.name}</p>
+                        )}
+                        {!newFile && existingUrl && (
+                          <p className="text-[11px] text-agri-success">✓ Uploaded</p>
+                        )}
+                      </div>
+                      <label className="bg-agri-green text-white text-[12px] font-semibold px-3 py-1.5 rounded-lg cursor-pointer hover:bg-[#245234] transition-colors">
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="hidden"
+                          onChange={e => handleDocSelect(key, e.target.files?.[0])}
+                        />
+                        {hasFile ? 'Replace' : 'Upload'}
+                      </label>
                     </div>
-                    <label className="bg-agri-green text-white text-[12px] font-semibold px-3 py-1.5 rounded-lg cursor-pointer hover:bg-[#245234] transition-colors">
-                      <input type="file" className="hidden" />
-                      Upload
-                    </label>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           )}
         </div>
+
+        {formError && (
+          <p className="text-[13px] text-agri-error font-medium mt-3 text-center">{formError}</p>
+        )}
 
         <div className="flex gap-3 mt-5">
           {step > 1 && (
@@ -562,14 +722,16 @@ export function AddEquipment() {
             </button>
           )}
           <button
-            onClick={() => (step < 4 ? setStep(s => (s + 1) as Step) : handleSubmit())}
+            onClick={handleContinue}
             disabled={loading}
             className={`flex-1 py-3 font-semibold rounded-xl transition-colors disabled:opacity-50 ${step === 4 ? 'bg-agri-amber hover:bg-[#B8700A] text-white' : 'bg-agri-green hover:bg-[#245234] text-white'}`}
           >
             {loading
               ? uploadStatus || 'Submitting…'
               : step === 4
-                ? 'Submit for Review →'
+                ? editId
+                  ? 'Save Changes →'
+                  : 'Submit for Review →'
                 : 'Continue'}
           </button>
         </div>
@@ -577,6 +739,8 @@ export function AddEquipment() {
     </div>
   )
 }
+
+type EquipmentDocuments = { ownership?: string; insurance?: string; serviceRecords?: string }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

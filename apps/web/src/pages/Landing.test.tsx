@@ -138,13 +138,19 @@ describe('Landing — featured equipment', () => {
   })
 
   it('renders equipment cards when listings are available', () => {
+    // Names deliberately don't match Landing.tsx's hardcoded HERO_IMAGES labels
+    // ("John Deere 5075E", "Massey Ferguson 385"), which render unconditionally
+    // in the hero and would otherwise collide with these assertions.
     vi.mocked(subscribeEquipmentList).mockImplementation((_filters, cb) => {
-      cb([makeEquipment(), makeEquipment({ id: 'eq-2', name: 'Massey Ferguson 385' })])
+      cb([
+        makeEquipment({ name: 'Kubota M7060 Tractor' }),
+        makeEquipment({ id: 'eq-2', name: 'New Holland TC5.90' }),
+      ])
       return mockUnsub
     })
     renderLanding()
-    expect(screen.getByText('John Deere 5075E')).toBeInTheDocument()
-    expect(screen.getByText('Massey Ferguson 385')).toBeInTheDocument()
+    expect(screen.getByText('Kubota M7060 Tractor')).toBeInTheDocument()
+    expect(screen.getByText('New Holland TC5.90')).toBeInTheDocument()
   })
 
   it('shows price in ZMW on equipment cards', () => {
@@ -165,10 +171,12 @@ describe('Landing — featured equipment', () => {
 
 describe('Landing — testimonials section', () => {
   it('renders all three testimonial names', () => {
+    // Each name appears twice — the marquee columns duplicate their content
+    // ([...column, ...column]) so the scroll animation can loop seamlessly.
     renderLanding()
-    expect(screen.getByText('Blessings Mwale')).toBeInTheDocument()
-    expect(screen.getByText('Chanda Phiri')).toBeInTheDocument()
-    expect(screen.getByText('Grace Tembo')).toBeInTheDocument()
+    expect(screen.getAllByText('Blessings Mwale').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Chanda Phiri').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Grace Tembo').length).toBeGreaterThan(0)
   })
 
   it('renders section heading', () => {
